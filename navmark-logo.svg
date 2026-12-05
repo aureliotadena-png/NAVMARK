@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="NAVMARK crosshair logo">
+  <defs>
+    <radialGradient id="disc" cx="50%" cy="42%" r="62%">
+      <stop offset="0" stop-color="#2f2a21"/>
+      <stop offset="1" stop-color="#1f1b15"/>
+    </radialGradient>
+  </defs>
+  <circle cx="100" cy="100" r="98" fill="url(#disc)" stroke="#3d3529" stroke-width="3"/>
+  <g fill="none" stroke="#d3a873" stroke-width="9" stroke-linecap="round">
+    <circle cx="100" cy="100" r="49"/>
+    <path d="M100 30V63M100 137V170M30 100H63M137 100H170"/>
+    <circle cx="100" cy="100" r="17" stroke-width="7"/>
+    <path d="M100 76V86M100 114V124M76 100H86M114 100H124" stroke-width="7"/>
+  </g>
+</svg>

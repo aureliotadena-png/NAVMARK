@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NAVMARK - Admin Dashboard</title>
+<link rel="icon" type="image/png" href="logo-sm.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@700&display=swap">
+<link rel="stylesheet" href="shared.css?v=1795414178">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="logo-sm.png" alt="Cyber Warfare Force seal"><div><strong>PHILIPPINE NAVY</strong><span>HEADQUARTERS CYBER WARFARE FORCE, PN(P)</span></div></div>
+  <div class="hright"><div class="title"><img class="mark-sm" src="navmark-logo.svg" alt=""><span class="navmark">NAVMARK</span> &middot; Admin Dashboard<span class="who" id="who"></span></div><button class="ghost" id="logout">Sign out</button></div>
+</header>
+<div class="layout">
+<aside class="side" id="side">
+  <nav>
+    <button type="button" data-nav="leaderboard"><i>&#9733;</i><span>Leaderboard</span></button>
+    <button type="button" data-nav="teams"><i>&#9873;</i><span>Team scores</span></button>
+    <button type="button" data-nav="entries"><i>&#9776;</i><span>All entries</span></button>
+  </nav>
+</aside>
+<main class="dash">
+  <section class="stats" data-view="leaderboard">
+    <div class="stat"><b id="sCount">0</b><span>Total entries</span></div>
+    <div class="stat"><b id="sShooters">0</b><span>Shooters</span></div>
+  </section>
+
+  <section class="panel" data-view="leaderboard">
+    <h2>Leaderboard (by average)</h2>
+    <div class="tablewrap" id="board"></div>
+  </section>
+
+  <section class="panel" id="teamsBox" data-view="teams">
+    <h2>Team scores</h2>
+    <div class="tablewrap" id="teams"></div>
+  </section>
+
+  <section class="panel" data-view="entries">
+    <h2>All entries</h2>
+    <div class="tablewrap" id="list"></div>
+    <p style="margin:12px 0 0; display:flex; gap:10px; flex-wrap:wrap"><button id="export">Export to Excel</button> <button class="danger" id="clear">Delete all entries</button></p>
+  </section>
+</main>
+</div>
+<footer class="foot"><b class="navmark">NAVMARK</b> &middot; Naval Marksmanship Assessment and Recording System<br><b>PHILIPPINE NAVY</b> &middot; Headquarters Cyber Warfare Force, PN(P)<br>Naval Base Heracleo Alano &middot; Sangley Point Cavite City</footer>
+
+<dialog id="dlg">
+  <form id="editForm" method="dialog">
+    <h2 style="margin-top:0">Edit entry</h2>
+    <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px">
+      <label style="font-size:.8rem;color:var(--muted)">Rank<input id="eRank" required maxlength="20"></label>
+      <label style="font-size:.8rem;color:var(--muted)">Name<input id="eName" required maxlength="40"></label>
+      <label style="font-size:.8rem;color:var(--muted)">Gender
+        <select id="eGender" required style="width:100%;margin-top:5px;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--text);font-size:1rem">
+          <option value="">Select...</option><option>Male</option><option>Female</option>
+        </select></label>
+      <label style="font-size:.8rem;color:var(--muted)">Unit<input id="eUnit" required maxlength="40"></label>
+      <label style="font-size:.8rem;color:var(--muted)">Type of gun
+        <select id="eGun" required style="width:100%;margin-top:5px;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--text);font-size:1rem">
+          <option value="">Select...</option><option>Caliber .45</option><option>9mm Pistol</option>
+        </select></label>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:8px">
+      <label style="font-size:.8rem;color:var(--muted)">Bay
+        <select id="eBay" required style="width:100%;margin-top:5px;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--text);font-size:1rem">
+          <option value="">Choose...</option><option value="1">Bay 1</option><option value="2">Bay 2</option><option value="3">Bay 3</option>
+        </select></label>
+      <label style="font-size:.8rem;color:var(--muted)">A (Alpha)<input id="eA" type="number" min="0" max="10" step="1" placeholder="0"></label>
+      <label style="font-size:.8rem;color:var(--muted)">C (Charlie)<input id="eC" type="number" min="0" max="10" step="1" placeholder="0"></label>
+      <label style="font-size:.8rem;color:var(--muted)">D (Delta)<input id="eD" type="number" min="0" max="10" step="1" placeholder="0"></label>
+      <label style="font-size:.8rem;color:var(--muted)">Plates<input id="ePl" type="number" min="0" max="10" step="1" placeholder="0"></label>
+      <label style="font-size:.8rem;color:var(--muted)">Missed<input id="eM" type="number" min="0" max="10" step="1" placeholder="0"></label>
+      <label style="font-size:.8rem;color:var(--muted)">Time (sec)<input id="eTime" type="number" min="0.1" step="0.1" required></label>
+    </div>
+    <p style="margin:0 0 4px;color:var(--muted);font-size:.85rem">Score <b id="eScore" style="color:var(--accent);font-size:1.1rem">-</b> &middot; Hit factor (score &divide; time): <b id="eTotal" style="color:var(--accent);font-size:1.1rem">-</b> <span id="eNote"></span></p>
+    <p class="err" id="eErr" role="alert"></p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px">
+      <button type="button" class="ghost" id="eCancel">Cancel</button>
+      <button type="submit">Save changes</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script src="logo-data.js?v=1795069890"></script>
+<script src="auth.js?v=1795418013"></script>
+<script>
+const session = requireRole("admin");
+if (session) {
+  $("who").textContent = "Signed in as " + session.username;
+  $("logout").onclick = logout;
+
+  function render() {
+    const allRec = Scores.all();   // includes the Bay 4 team-time records
+    const all = allRec.filter(isPlayerBay).sort((a, b) => b.ts - a.ts);
+    const byShooter = {};
+    all.filter(e => isPlayerBay(e)).forEach(e => { const k = e.shooter.toLowerCase(); (byShooter[k] ||= { name: e.shooter, unit: e.unit || "-", gun: e.gun || "-", s: [] }).s.push(e.score); });   // list is newest-first, so unit/gun come from the latest entry
+    const rows = Object.values(byShooter)
+      .map(x => ({ name: x.name, unit: x.unit, gun: x.gun, avg: x.s.reduce((a, b) => a + b, 0) / x.s.length }))
+      .sort((a, b) => b.avg - a.avg);
+
+    $("sCount").textContent = all.length;
+    $("sShooters").textContent = rows.length;
+
+    $("board").innerHTML = rows.length
+      ? "<table><thead><tr><th>Name</th><th>Unit</th><th>Gun</th><th>Average</th></tr></thead><tbody>" +
+        rows.map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.unit)}</td><td>${esc(r.gun)}</td><td>${fmt(r.avg)}</td></tr>`).join("") + "</tbody></table>"
+      : '<p class="empty">No scores yet.</p>';
+
+
+    const ts = teamSummaries(allRec);
+    $("teams").innerHTML = ts.length ? teamTable(ts, false, true) : '<p class="empty">No team entries yet.</p>';
+
+    // One row per player; Bay 1, Bay 2 and Bay 3 each get their own columns (A, C, D, Score).
+    const people = {};
+    all.slice().sort((x, y) => x.ts - y.ts).forEach(e => {   // oldest first, so a later record for the same bay wins
+      const k = [e.by, e.team || "", (e.shooter || "").trim().toLowerCase(), (e.unit || "").trim().toLowerCase()].join("|");
+      const p = (people[k] ||= { by: e.by, bays: {}, ts: 0 });
+      Object.assign(p, { rank: e.rank, shooter: e.shooter, unit: e.unit, gun: e.gun, gender: e.gender, team: e.team, teamName: e.teamName, ts: Math.max(p.ts, e.ts) });
+      p.bays[e.bay] = e;
+    });
+    const rowsP = Object.values(people).sort((x, y) => y.ts - x.ts);
+    const bayCells = e => e ? `<td>${cnt(e.a)}</td><td>${cnt(e.c)}</td><td>${cnt(e.d)}</td><td><b>${fmt(e.points)}</b></td>` : "<td>-</td><td>-</td><td>-</td><td>-</td>";
+    const mini = (attr, p, label) => [1, 2, 3].map(b => p.bays[b] ? `<button class="${label === "Delete" ? "danger" : "edit"} mini" ${attr}="${esc(p.bays[b].id)}" title="${label} Bay ${b}">${b}</button>` : "").join("");
+    $("list").innerHTML = rowsP.length
+      ? "<table class='pivot'><thead><tr><th rowspan='2'>Rank</th><th rowspan='2'>Name</th><th rowspan='2'>Unit</th><th rowspan='2'>Team</th><th rowspan='2'>Gun</th>" +
+        "<th colspan='4' class='grp'>Bay 1</th><th colspan='4' class='grp'>Bay 2</th><th colspan='4' class='grp'>Bay 3</th><th rowspan='2'>Entered by</th><th rowspan='2' class='act'>Actions</th></tr>" +
+        "<tr>" + "<th>A</th><th>C</th><th>D</th><th>Score</th>".repeat(3) + "</tr></thead><tbody>" +
+        rowsP.map(p => `<tr><td>${esc(p.rank || "-")}</td><td>${esc(p.shooter)}${p.gender ? `<br><small style="color:var(--muted)">${esc(p.gender)}</small>` : ""}</td><td>${esc(p.unit || "-")}</td><td>${esc(p.team ? p.teamName || "Team" : "Individual")}</td><td>${esc(p.gun || "-")}</td>` +
+          [1, 2, 3].map(b => bayCells(p.bays[b])).join("") +
+          `<td>${esc(p.by)}</td><td class="act"><span class="al">Edit</span> ${mini("data-edit", p, "Edit")}<br><span class="al">Delete</span> ${mini("data-id", p, "Delete")}</td></tr>`).join("") + "</tbody></table>"
+      : '<p class="empty">No entries yet.</p>';
+    $("clear").hidden = $("export").hidden = !all.length;
+  }
+
+  let editingId = null;
+  const eCounts = () => { const n = id => $(id).value === "" ? 0 : Number($(id).value); return { a: n("eA"), c: n("eC"), d: n("eD"), plates: n("ePl"), missed: n("eM") }; };
+  function eTotal() {
+    const bay = Number($("eBay").value), c = eCounts(), t = Number($("eTime").value);
+    const ok = bay && Object.values(c).every(v => Number.isInteger(v) && v >= 0 && v <= 10), pts = ok ? calcPoints(bay, c) : null;
+    $("eScore").textContent = ok ? pts : "-";
+    $("eTotal").textContent = ok && t > 0 ? fmt(pts / t) : "-";
+    $("eNote").textContent = ok ? `(max ${BAY_MAX[bay - 1]}) (bay ${bay}: A ${bayValues(bay).A}, C ${bayValues(bay).C}, D ${bayValues(bay).D}, plate ${PLATE_POINTS}, missed -${MISS_PENALTY})` : "";
+  }
+  // Count boxes can never hold more than 10 (typing is clamped; e - + . are blocked).
+  [$("eA"), $("eC"), $("eD"), $("ePl"), $("eM")].forEach(x => {
+    x.addEventListener("keydown", e => { if (["e", "E", "-", "+", ".", ","].includes(e.key)) e.preventDefault(); });
+    x.addEventListener("input", () => { const d = x.value.replace(/\D/g, ""); const v = d === "" ? "" : String(Math.min(10, Number(d))); if (x.value !== v) x.value = v; });
+  });
+  [$("eBay"), $("eA"), $("eC"), $("eD"), $("ePl"), $("eM"), $("eTime")].forEach(x => x.addEventListener("input", eTotal));
+  $("eCancel").onclick = () => $("dlg").close();
+
+  $("list").addEventListener("click", e => {
+    const id = e.target.dataset.id, ed = e.target.dataset.edit;
+    if (id && confirm("Delete this entry?")) { Scores.remove(id); render(); }
+    if (ed) {
+      const x = Scores.all().find(r => r.id === ed); if (!x) return;
+      editingId = ed; $("eErr").textContent = "";
+      $("eRank").value = x.rank || ""; $("eName").value = x.shooter; $("eUnit").value = x.unit || ""; $("eGender").value = x.gender || ""; $("eGun").value = x.gun || "";
+      $("eBay").value = x.bay || ""; $("eA").value = x.a ?? ""; $("eC").value = x.c ?? ""; $("eD").value = x.d ?? ""; $("ePl").value = x.plates ?? ""; $("eM").value = x.missed ?? ""; $("eTime").value = x.time ?? ""; eTotal();
+      $("dlg").showModal();
+    }
+  });
+
+  $("editForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const bay = Number($("eBay").value), c = eCounts(), t = Number($("eTime").value);
+    if (![1, 2, 3].includes(bay)) { $("eErr").textContent = "Choose Bay 1, 2 or 3."; return; }
+    if (!Object.values(c).every(v => Number.isInteger(v) && v >= 0 && v <= 10)) { $("eErr").textContent = "A, C, D, Plates and Missed must be whole numbers from 0 to 10."; return; }
+    if (calcPoints(bay, c) > BAY_MAX[bay - 1]) { $("eErr").textContent = "Score " + calcPoints(bay, c) + " is over the Bay " + bay + " maximum of " + BAY_MAX[bay - 1] + "."; return; }
+    if (!(t > 0)) { $("eErr").textContent = "Enter the time (seconds, greater than 0)."; return; }
+    Scores.update(editingId, { rank: $("eRank").value.trim(), shooter: $("eName").value.trim(), unit: $("eUnit").value.trim(), gender: $("eGender").value, gun: $("eGun").value, ...buildScore(bay, c, t) });
+    $("dlg").close(); render();
+  });
+  // Export every entry to an .xlsx file with the unit letterhead (falls back to .csv if the Excel library could not load, e.g. offline).
+  const LETTERHEAD = ["PHILIPPINE NAVY", "HEADQUARTERS CYBER WARFARE FORCE, PN(P)", "Naval Base Heracleo Alano", "Sangley Point Cavite City"];
+  const save = (blob, name) => { const l = document.createElement("a"); l.href = URL.createObjectURL(blob); l.download = name; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 5000); };
+
+  $("export").onclick = async () => {
+    const allRec = Scores.all(), all = allRec.filter(isPlayerBay).sort((a, b) => a.ts - b.ts);
+    if (!all.length) { alert("No entries to export yet."); return; }
+    const head = ["Rank", "Name", "Gender", "Unit", "Team", "Gun", "Bay", "A", "C", "D", "Plates", "Missed", "Score", "Time (s)", "Hit factor"];
+    const rows = all.map(e => [e.rank || "", e.shooter, e.gender || "", e.unit || "", e.team ? e.teamName || "Team" : "Individual", e.gun || "", "Bay " + e.bay, e.a ?? "", e.c ?? "", e.d ?? "", e.plates ?? "", e.missed ?? "", e.points, e.time, e.result]);
+    const stamp = new Date().toISOString().slice(0, 10);
+
+    if (!window.ExcelJS) {   // offline fallback: plain CSV with the same letterhead lines on top
+      const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+      const csv = [...LETTERHEAD.map(t => [t]), [], head, ...rows].map(r => r.map(q).join(",")).join("\r\n");
+      save(new Blob(["\ufeff" + csv], { type: "text/csv" }), `navmark-scores-${stamp}.csv`);
+      return;
+    }
+
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet("Scores", { views: [{ state: "frozen", ySplit: 6, showGridLines: false }], pageSetup: { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true } });
+    const widths = [10, 24, 10, 14, 16, 10, 9, 6, 6, 6, 8, 8, 9, 10, 12];
+    ws.columns = widths.map(w => ({ width: w }));
+    const LAST = head.length;
+
+    // Letterhead: centred text across the sheet, logo at the upper left.
+    const sizes = [18, 13, 11, 11], bold = [true, true, false, false];
+    LETTERHEAD.forEach((text, i) => {
+      const r = i + 1;
+      ws.mergeCells(r, 1, r, LAST);
+      const c = ws.getCell(r, 1);
+      c.value = text;
+      c.font = { name: "Arial", size: sizes[i], bold: bold[i], color: { argb: "FF0A2463" } };
+      c.alignment = { horizontal: "center", vertical: "middle" };
+      ws.getRow(r).height = i === 0 ? 28 : 21;
+    });
+    ws.getRow(5).height = 10;
+    const logo = wb.addImage({ base64: LOGO_B64, extension: "png" });
+    ws.addImage(logo, { tl: { col: 0.2, row: 0.15 }, ext: { width: 100, height: 100 } });
+
+    // Table header (row 6) and data.
+    const hr = ws.getRow(6); hr.values = head; hr.height = 24;
+    const border = { top: { style: "thin" }, left: { style: "thin" }, bottom: { style: "thin" }, right: { style: "thin" } };
+    hr.eachCell(c => {
+      c.font = { name: "Arial", bold: true, color: { argb: "FFFFFFFF" } };
+      c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0A2463" } };
+      c.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+      c.border = border;
+    });
+    rows.forEach(r => {
+      const row = ws.addRow(r);
+      row.eachCell({ includeEmpty: true }, (c, col) => {
+        c.font = { name: "Arial", size: 11, bold: col === LAST };
+        c.border = border;
+        c.alignment = { horizontal: col <= 6 ? "left" : "center", vertical: "middle" };
+        if (col >= 13) c.numFmt = "0.00";
+      });
+    });
+    ws.eachRow({ includeEmpty: false }, (row, n) => { if (n > 6) row.height = 20; });
+
+    // Second sheet: team totals per bay.
+    const tsum = teamSummaries(allRec);
+    if (tsum.length) {
+      const wt = wb.addWorksheet("Teams", { views: [{ showGridLines: false }] });
+      wt.columns = [22, 9, 12, 11, 12, 11, 12, 11, 13, 13, 13, 12, 11, 11, 15, 15].map(w => ({ width: w }));
+      const th = wt.getRow(1); th.values = ["Team", "Players", "Bay 1 points", "Bay 1 time", "Bay 2 points", "Bay 2 time", "Bay 3 points", "Bay 3 time", "Bay 1 hit factor", "Bay 2 hit factor", "Bay 3 hit factor", "Total points", "Total time", "Team time", "Team hit factor", "Team score (÷10)"]; th.height = 24;
+      th.eachCell(c => { c.font = { name: "Arial", bold: true, color: { argb: "FFFFFFFF" } }; c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0A2463" } }; c.alignment = { horizontal: "center", vertical: "middle" }; c.border = border; });
+      tsum.slice().reverse().forEach(t => {
+        const row = wt.addRow([t.name, t.n, t.bays[0], t.bayTime[0], t.bays[1], t.bayTime[1], t.bays[2], t.bayTime[2], t.bayHF[0], t.bayHF[1], t.bayHF[2], t.total, t.totalTime, t.bay4Time > 0 ? t.bay4Time : "", t.hitFactor == null ? "" : t.hitFactor, t.teamScore == null ? "" : t.teamScore]);
+        row.eachCell({ includeEmpty: true }, (c, col) => { c.font = { name: "Arial", size: 11, bold: col >= 15 }; c.border = border; c.alignment = { horizontal: col === 1 ? "left" : "center", vertical: "middle" }; if (col >= 3) c.numFmt = "0.00"; });
+      });
+    }
+
+    const buf = await wb.xlsx.writeBuffer();
+    save(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), `navmark-scores-${stamp}.xlsx`);
+  };
+  $("clear").onclick = () => { if (confirm("Delete ALL entries?")) { Scores.clear(); render(); } };
+  // Side tabs: show one section at a time (the Leaderboard opens first after signing in).
+  function showView(v) {
+    if (!document.querySelector(`[data-nav="${v}"]`)) v = "leaderboard";
+    document.querySelectorAll("[data-view]").forEach(x => x.hidden = x.dataset.view !== v);
+    document.querySelectorAll("[data-nav]").forEach(b => b.classList.toggle("on", b.dataset.nav === v));
+    try { sessionStorage.setItem("adminView", v); } catch {}
+  }
+  $("side").addEventListener("click", e => { const b = e.target.closest("[data-nav]"); if (b) showView(b.dataset.nav); });
+  let startView = "leaderboard"; try { startView = sessionStorage.getItem("adminView") || "leaderboard"; } catch {}
+  showView(startView);
+
+  Scores.onSync = render;
+  Scores.load();
+  setInterval(() => Scores.load(), 10000);   // pick up changes made on other computers
+}
+</script>
+</body>
+</html>

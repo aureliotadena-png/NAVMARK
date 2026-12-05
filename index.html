@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NAVMARK - Naval Marksmanship Assessment and Recording System</title>
+<link rel="icon" type="image/png" href="logo-sm.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@700&display=swap">
+<link rel="stylesheet" href="shared.css?v=1795414178">
+<style>
+  body { min-height:100vh; display:grid; place-items:center; align-content:center; gap:14px; padding:16px; }
+  .card { width:100%; max-width:400px; background:var(--card); border:1px solid var(--line); border-top:4px solid var(--accent); border-radius:14px; padding:28px clamp(18px,4vw,30px); box-shadow:0 10px 40px rgba(0,0,0,.45); }
+  .logo { width:clamp(90px,26vw,120px); height:auto; margin:0 auto 12px; display:block; filter:drop-shadow(0 3px 8px rgba(0,0,0,.5)); }
+  .org { text-align:center; margin-bottom:18px; } .org strong { display:block; letter-spacing:.16em; font-size:1.15rem; } .org span { display:block; color:var(--accent); font-size:.72rem; font-weight:600; letter-spacing:.05em; margin-top:2px; }
+  h1 { border-top:1px solid var(--line); padding-top:16px; }
+  h1 { margin:0 0 4px; font-size:1.4rem; text-align:center; }
+  p.sub { margin:0 0 24px; text-align:center; color:var(--muted); font-size:.9rem; }
+  label { display:block; margin-bottom:16px; font-size:.85rem; color:var(--muted); }
+  button { width:100%; padding:12px; font-size:1rem; }
+  .appname { text-align:center; border-top:1px solid var(--line); padding-top:16px; margin-bottom:16px; }
+  .appname { display:flex; align-items:center; justify-content:center; gap:clamp(10px,3vw,14px); }
+  .appname .mark { width:clamp(46px,13vw,58px); height:clamp(46px,13vw,58px); border-radius:50%; flex:none; filter:drop-shadow(0 2px 6px rgba(0,0,0,.45)); }
+  .appname strong { display:block; font-size:clamp(2.1rem,8vw,2.7rem); letter-spacing:.2em; color:#fff; line-height:1.1; margin-right:-.2em; }
+  .alt { margin:14px 0 0; text-align:center; color:var(--muted); font-size:.88rem; }
+  button.ghost2 { margin-top:10px; background:transparent; border:1px solid var(--accent); color:var(--accent); }
+  button.ghost2:hover { background:rgba(240,180,41,.12); filter:none; }
+  .pw { position:relative; display:block; }
+  .pw input { padding-right:4.6em; }
+  .pw button.eye { position:absolute; right:6px; top:50%; transform:translateY(calc(-50% + 2.5px)); width:auto; padding:.3em .7em; font-size:.78rem; background:transparent; border:1px solid var(--line); color:var(--muted); border-radius:6px; }
+  .pw button.eye:hover { color:var(--text); border-color:var(--accent); filter:none; }
+  .ok { color:#7ddf9b; font-size:.85rem; min-height:0; margin:0 0 12px; text-align:center; } .ok:empty { display:none; }
+  button.link { width:auto; background:none; border:0; padding:0; color:var(--accent); font-size:.85rem; font-weight:500; text-decoration:underline; cursor:pointer; }
+  .qr { display:flex; justify-content:center; margin:0 0 10px; } .qr svg { width:200px; height:200px; background:#fff; border-radius:10px; padding:6px; }
+  .key { text-align:center; font-family:ui-monospace,Menlo,monospace; letter-spacing:.12em; font-size:.95rem; color:var(--accent); word-break:break-all; margin:0 0 16px; user-select:all; }
+  .note { color:var(--muted); font-size:.78rem; margin:-8px 0 14px; }
+  button:disabled { opacity:.6; cursor:wait; }
+</style>
+</head>
+<body>
+<main class="card">
+  <img class="logo" src="logo.png" alt="Cyber Warfare Force, Philippine Navy seal">
+  <div class="org"><strong>PHILIPPINE NAVY</strong><span>HEADQUARTERS CYBER WARFARE FORCE, PN(P)</span></div>
+  <form id="login">
+    <div class="appname"><img class="mark" src="navmark-logo.svg" alt="NAVMARK logo"><strong class="navmark">NAVMARK</strong></div>
+    <p class="ok" id="info" role="status"></p>
+    <label>Username
+      <input id="u" autocomplete="username" autocapitalize="none" required autofocus>
+    </label>
+    <label>Password
+      <input id="p" type="password" autocomplete="current-password" required>
+    </label>
+    <label id="codeLbl" hidden>Authenticator code
+      <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="6-digit code">
+    </label>
+    <p class="err" id="err" role="alert"></p>
+    <button id="go" type="submit">Sign in</button>
+    <p class="alt"><button type="button" class="link" id="showForgot">Forgot password?</button></p>
+    <p class="alt">New scorer?</p>
+    <button id="showReg" type="button" class="ghost2">Register</button>
+  </form>
+
+  <form id="register" hidden>
+    <div class="appname"><img class="mark" src="navmark-logo.svg" alt="NAVMARK logo"><strong class="navmark">NAVMARK</strong></div>
+    <h1 style="border:0;padding-top:0;font-size:1.15rem">Register</h1>
+    <p class="sub">Create a scorer account</p>
+    <label>Username
+      <input id="ru" autocomplete="username" autocapitalize="none" required maxlength="20" pattern="[A-Za-z0-9._\-]{3,20}" title="3-20 letters, numbers, dot, dash or underscore">
+    </label>
+    <label>Email
+      <input id="re" type="email" autocomplete="email" required maxlength="100" placeholder="yourname@gmail.com">
+    </label>
+    <label>Password
+      <input id="rp" type="password" autocomplete="new-password" required minlength="8" maxlength="100">
+    </label>
+    <p class="note">At least 8 characters.</p>
+    <label>Confirm password
+      <input id="rp2" type="password" autocomplete="new-password" required minlength="8" maxlength="100">
+    </label>
+    <p class="err" id="rerr" role="alert"></p>
+    <button id="rgo" type="submit">Continue</button>
+    <button class="back ghost2" type="button">Back to sign in</button>
+  </form>
+
+  <form id="setup" hidden>
+    <div class="appname"><img class="mark" src="navmark-logo.svg" alt="NAVMARK logo"><strong class="navmark">NAVMARK</strong></div>
+    <h1 style="border:0;padding-top:0;font-size:1.15rem">Set up your authenticator</h1>
+    <p class="sub">Open Google Authenticator (or any authenticator app), tap <b>+</b> and scan this code.</p>
+    <div id="qr" class="qr"></div>
+    <p class="note" style="text-align:center;margin:0 0 4px">Can't scan? Enter this key by hand:</p>
+    <p class="key" id="secretKey"></p>
+    <label>Then type the 6-digit code shown in the app
+      <input id="scode" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="6-digit code" required>
+    </label>
+    <p class="err" id="serr" role="alert"></p>
+    <button id="sgo" type="submit">Verify and finish</button>
+    <button class="back ghost2" type="button">Cancel</button>
+  </form>
+
+  <form id="forgot" hidden>
+    <div class="appname"><img class="mark" src="navmark-logo.svg" alt="NAVMARK logo"><strong class="navmark">NAVMARK</strong></div>
+    <h1 style="border:0;padding-top:0;font-size:1.15rem">Forgot password</h1>
+    <p class="sub">Use the 6-digit code from your Google Authenticator app to choose a new password.</p>
+    <label>Username
+      <input id="fu" autocomplete="username" autocapitalize="none" required maxlength="20">
+    </label>
+    <label>Authenticator code
+      <input id="fc" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="6-digit code" required>
+    </label>
+    <label>New password
+      <input id="fp" type="password" autocomplete="new-password" required minlength="8" maxlength="100">
+    </label>
+    <p class="note">At least 8 characters.</p>
+    <label>Confirm new password
+      <input id="fp2" type="password" autocomplete="new-password" required minlength="8" maxlength="100">
+    </label>
+    <p class="err" id="ferr" role="alert"></p>
+    <button id="fgo" type="submit">Change password</button>
+    <button class="back ghost2" type="button">Back to sign in</button>
+  </form>
+</main>
+<footer class="foot"><b class="navmark">NAVMARK</b> &middot; Naval Marksmanship Assessment and Recording System<br><b>PHILIPPINE NAVY</b> &middot; Headquarters Cyber Warfare Force, PN(P)<br>Naval Base Heracleo Alano &middot; Sangley Point Cavite City</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="auth.js?v=1795418013"></script>
+<script>
+// Already signed in? Go straight to the right dashboard.
+const existing = getSession();
+if (existing) location.replace(DASHBOARDS[existing.role]);
+
+// Show / hide password: a button inside every password box so people can check what they typed.
+document.querySelectorAll('input[type="password"]').forEach(inp => {
+  const wrap = document.createElement("span"); wrap.className = "pw";
+  inp.parentNode.insertBefore(wrap, inp); wrap.appendChild(inp);
+  const b = document.createElement("button"); b.type = "button"; b.className = "eye"; b.textContent = "Show";
+  b.setAttribute("aria-label", "Show password"); b.setAttribute("aria-pressed", "false");
+  b.addEventListener("click", () => {
+    const show = inp.type === "password";
+    inp.type = show ? "text" : "password"; b.textContent = show ? "Hide" : "Show";
+    b.setAttribute("aria-label", show ? "Hide password" : "Show password"); b.setAttribute("aria-pressed", String(show));
+    inp.focus();
+  });
+  wrap.appendChild(b);
+});
+
+// Screens: login, register, setup (authenticator), forgot.
+const VIEWS = ["login", "register", "setup", "forgot"];
+const showView = (v, focus) => { VIEWS.forEach(x => $(x).hidden = x !== v); document.querySelectorAll(".err").forEach(e => e.textContent = ""); if (focus) $(focus).focus(); };
+$("showReg").onclick = () => showView("register", "ru");
+$("showForgot").onclick = () => { $("fu").value = $("u").value; showView("forgot", $("u").value ? "fc" : "fu"); };
+document.querySelectorAll("button.back").forEach(b => b.onclick = () => showView("login", "u"));
+
+const post = async (url, body) => {
+  const r = await fetch(url, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  return { ok: r.ok, data: await r.json().catch(() => ({})) };
+};
+const NOSERVER = "Cannot reach the server. Start it with: npm start";
+const enter = data => {   // signed in: go to the right dashboard (a fresh sign-in always opens Record score)
+  try { sessionStorage.removeItem("view"); sessionStorage.removeItem("adminView"); sessionStorage.removeItem("eventId"); sessionStorage.setItem("session", JSON.stringify({ username: data.username, role: data.role })); } catch {}
+  location.replace(DASHBOARDS[data.role]);
+};
+let pendingUser = "";
+
+// Register, step 1: username + email + password -> shows the QR code for the authenticator app.
+$("register").addEventListener("submit", async e => {
+  e.preventDefault(); $("rerr").textContent = "";
+  if ($("rp").value !== $("rp2").value) { $("rerr").textContent = "The passwords do not match."; $("rp2").value = ""; return; }
+  $("rgo").disabled = true;
+  try {
+    const { ok, data } = await post("/api/register", { username: $("ru").value.trim().toLowerCase(), email: $("re").value.trim().toLowerCase(), password: $("rp").value });
+    if (!ok) { $("rerr").textContent = data.error || "Could not register."; return; }
+    pendingUser = data.username;
+    $("secretKey").textContent = data.secret.match(/.{1,4}/g).join(" ");
+    try { const q = qrcode(0, "M"); q.addData(data.otpauth); q.make(); $("qr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
+    catch { $("qr").textContent = ""; }   // QR library not reachable: the key above can be typed in by hand
+    $("scode").value = ""; showView("setup", "scode");
+  } catch { $("rerr").textContent = NOSERVER; }
+  finally { $("rgo").disabled = false; }
+});
+// Register, step 2: prove the app works with a 6-digit code -> account active and signed in.
+$("setup").addEventListener("submit", async e => {
+  e.preventDefault(); $("serr").textContent = ""; $("sgo").disabled = true;
+  try {
+    const { ok, data } = await post("/api/register/verify", { username: pendingUser, code: $("scode").value });
+    if (!ok) { $("serr").textContent = data.error || "Wrong code."; $("scode").value = ""; return; }
+    enter(data);
+  } catch { $("serr").textContent = NOSERVER; }
+  finally { $("sgo").disabled = false; }
+});
+
+// Sign in (asks for the authenticator code when the account has one).
+$("login").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("go").disabled = true; $("err").textContent = ""; $("info").textContent = "";
+  try {
+    const { ok, data } = await post("/api/login", { username: $("u").value.trim().toLowerCase(), password: $("p").value, code: $("code").value });
+    if (ok) return enter(data);
+    if (data.needCode) { $("codeLbl").hidden = false; $("code").value = ""; $("code").focus(); $("err").textContent = data.error || ""; return; }
+    $("err").textContent = data.error || "Invalid username or password."; $("p").value = ""; $("code").value = ""; $("codeLbl").hidden = true;
+  } catch { $("err").textContent = NOSERVER; }
+  finally { $("go").disabled = false; }
+});
+
+// Forgot password: authenticator code + new password.
+$("forgot").addEventListener("submit", async e => {
+  e.preventDefault(); $("ferr").textContent = "";
+  if ($("fp").value !== $("fp2").value) { $("ferr").textContent = "The passwords do not match."; $("fp2").value = ""; return; }
+  $("fgo").disabled = true;
+  try {
+    const { ok, data } = await post("/api/reset-password", { username: $("fu").value.trim().toLowerCase(), code: $("fc").value, password: $("fp").value });
+    if (!ok) { $("ferr").textContent = data.error || "Could not change the password."; $("fc").value = ""; return; }
+    $("fc").value = ""; $("fp").value = ""; $("fp2").value = ""; $("p").value = ""; $("code").value = ""; $("codeLbl").hidden = true;
+    showView("login", "p"); $("u").value = $("fu").value.trim().toLowerCase(); $("info").textContent = "Password changed. Sign in with your new password.";
+  } catch { $("ferr").textContent = NOSERVER; }
+  finally { $("fgo").disabled = false; }
+});
+</script>
+</body>
+</html>

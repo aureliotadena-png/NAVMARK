@@ -1,0 +1,1417 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NAVMARK - Scorer Dashboard</title>
+<link rel="icon" type="image/png" href="logo-sm.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@700&display=swap">
+<link rel="stylesheet" href="shared.css?v=1795414178">
+<style>
+  .top3 .stat { position:relative; } .top3 .stat[data-top] { cursor:pointer; transition:transform .15s; } .top3 .stat[data-top]:hover { transform:translateY(-2px); }
+  .top3 .medal { font-size:.75rem; font-weight:700; letter-spacing:.06em; color:var(--muted); text-transform:uppercase; }
+  .top3 .stat.r1 { border-color:#f0b429; }
+  .top3 .stat.r2 { border-color:#aab4be; }
+  .top3 .stat.r3 { border-color:#b9773f; }
+  .top3 .stat.r1 .medal { color:#f0b429; } .top3 .stat.r2 .medal { color:#aab4be; } .top3 .stat.r3 .medal { color:#b9773f; }
+  .top3 .name { display:block; margin:6px 0 2px; font-size:clamp(1rem,1.6vw,1.3rem); font-weight:600; color:var(--text); }
+  .top3 .tm { display:block; margin-top:4px; color:var(--accent); font-size:.8rem; }
+  .top3 .stat b { font-size:clamp(1.3rem,2.4vw,2rem); }
+  #list table { font-size:calc(clamp(.7rem,.95vw,.9rem) - 1px); }   /* My entries: 1px smaller */
+  .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr)); gap:12px; margin-bottom:12px; }
+  .bays { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:12px; }
+  .baybox { border:1px solid var(--line); border-radius:12px; padding:clamp(10px,1.2vw,14px); background:rgba(255,255,255,.015); }
+  .baybox h3 { margin:0 0 8px; font-size:.95rem; }
+  .baybox label { display:block; margin-bottom:6px; }
+  .baybox .res { font-size:.82rem; color:var(--muted); min-height:2.4em; }
+  .baybox .res b { color:var(--accent); font-size:.95rem; }
+  .summary { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:0 0 14px; }
+  .summary div { border:1px solid var(--line); border-radius:10px; padding:10px 12px; } .summary span { display:block; font-size:.75rem; color:var(--muted); } .summary b { font-size:1.3rem; }
+  .summary .final { border-color:var(--accent); } .summary .final b { color:var(--accent); font-size:1.7rem; } .summary small { color:var(--muted); font-size:.8rem; } .summary .pen b { color:var(--err); }
+  .totalbar { margin:0 0 14px; padding:.7em 1em; border:1px solid var(--accent); border-radius:12px; color:var(--muted); font-size:.9rem; } .totalbar b { color:var(--accent); font-size:clamp(1.3rem,2vw,1.7rem); margin-right:.4em; }
+  .bays label, .grid2 label { font-size:.8rem; color:var(--muted); }
+  select { width:100%; margin-top:5px; padding:.6em .75em; background:var(--bg); border:1px solid var(--line); border-radius:8px; color:var(--text); font-size:.95rem; }
+  .player { border:1px solid var(--line); border-radius:12px; padding:clamp(10px,1.2vw,14px); margin-bottom:12px; background:rgba(255,255,255,.015); }
+  .player .phead { display:flex; gap:10px; align-items:end; flex-wrap:wrap; margin-bottom:10px; }
+  .player .phead .pno { font-weight:700; color:var(--accent); align-self:center; min-width:5.5em; }
+  .player .phead label { flex:1 1 150px; font-size:.8rem; color:var(--muted); }
+  .player .pscore { margin-left:auto; align-self:center; color:var(--muted); font-size:.85rem; } .player .pscore b { color:var(--accent); font-size:1.15rem; }
+  .player .bays { margin-bottom:0; }
+  .teambar { border:1px solid var(--accent); border-radius:12px; padding:.7em 1em; margin:0 0 14px; font-size:.9rem; color:var(--muted); } .teambar b { color:var(--accent); }
+  .teambar .tl { display:block; font-size:.8rem; letter-spacing:.04em; text-transform:uppercase; }
+  .teambar .ts { display:block; margin-top:2px; }
+  .teambar .big2 { color:var(--accent); font-size:1.25rem; }
+  .teambar .big { font-size:clamp(1.3rem,2vw,1.7rem); margin-right:.3em; }
+  .pcalc { margin-top:10px; padding:.6em .9em; border:1px dashed var(--line); border-radius:10px; color:var(--muted); font-size:.88rem; } .pcalc b { color:var(--text); } .pcalc b.res2 { color:var(--accent); font-size:1.1rem; }
+  .phd { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; } .phd h2 { margin:0 !important; }
+  .menuwrap { position:relative; }
+  .hbtns { display:flex; align-items:center; gap:8px; }
+  .reportbtn { width:auto; background:rgba(240,180,41,.1); border:1px solid rgba(240,180,41,.55); color:var(--accent); padding:.45em .9em; font-size:.85rem; border-radius:9px; }
+  .reportbtn:hover { background:rgba(240,180,41,.22); filter:none; }
+  .reportbtn:disabled { opacity:.6; cursor:wait; }
+  .burger { background:rgba(255,255,255,.06); border:1px solid var(--line); color:var(--text); font-size:1.3rem; line-height:1; padding:.35em .6em; border-radius:9px; }
+  .burger:hover { background:rgba(255,255,255,.12); filter:none; }
+  .menu { position:absolute; right:0; top:calc(100% + 6px); z-index:8; min-width:190px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:6px; box-shadow:0 10px 30px rgba(0,0,0,.5); display:grid; gap:2px; }
+  .menu button { background:transparent; color:var(--muted); text-align:left; padding:.6em .8em; border-radius:8px; font-weight:500; }
+  .menu button:hover { background:rgba(255,255,255,.07); color:var(--text); filter:none; }
+  .menu button.on { background:rgba(240,180,41,.14); color:#fff; font-weight:700; }
+  .player .pres { margin-top:10px; padding:.6em .9em; border:1px dashed var(--line); border-radius:10px; color:var(--muted); font-size:.9rem; } .player .pres b { color:var(--accent); font-size:1.1rem; }
+  .player .pin { display:grid; grid-template-columns:repeat(auto-fit,minmax(92px,1fr)); gap:10px; }
+  .player .pin input[readonly] { background:rgba(240,180,41,.08); border-color:rgba(240,180,41,.4); color:var(--accent); font-weight:700; }
+  .legend { margin:0 0 12px; padding:.55em .9em; border:1px solid var(--line); border-radius:10px; color:var(--muted); font-size:.85rem; } .legend b { color:var(--accent); }
+  /* My entries: fit the screen (no sideways scrolling) */
+  #list table { min-width:0; width:100%; table-layout:auto; font-size:clamp(.56rem,.82vw,.8rem); }
+  #list th, #list td { padding:clamp(3px,.4vw,6px) clamp(2px,.35vw,6px); white-space:normal; }
+  #list th { font-size:.82em; letter-spacing:0; }
+  #list td:nth-child(-n+4), #list th:nth-child(-n+4) { white-space:normal; }
+  #list td:nth-child(n+8):nth-child(-n+15), #list th:nth-child(n+8):nth-child(-n+15) { text-align:center; white-space:nowrap; }
+  #list td.act { white-space:normal; }
+  #list td.act button { margin:2px 0 2px 4px; padding:.25em .5em; min-width:0; font-size:.9em; }
+  .tablewrap { overflow-x:auto; }
+  th.act { text-align:right; } #teamRank td.act { text-align:right; white-space:nowrap; }
+  .player .pin label { font-size:.8rem; color:var(--muted); }
+  /* Over the bay's maximum score: the player card turns red and shakes */
+  .player.over { border-color:var(--err); box-shadow:0 0 0 1px var(--err), 0 0 18px rgba(255,123,123,.25); }
+  .player.shake { animation:shake .5s cubic-bezier(.36,.07,.19,.97) both; }
+  @keyframes shake { 10%,90% { transform:translateX(-2px); } 20%,80% { transform:translateX(5px); } 30%,50%,70% { transform:translateX(-9px); } 40%,60% { transform:translateX(9px); } }
+  @media (prefers-reduced-motion: reduce) { .player.shake { animation:none; } }
+  .seg { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:0 0 12px; }
+  .seg .segl { color:var(--muted); font-size:.8rem; margin-right:4px; }
+  .seg button { width:auto; background:transparent; border:1px solid var(--line); color:var(--muted); padding:.4em 1em; font-size:.85rem; border-radius:999px; }
+  .seg button:hover { color:var(--text); border-color:var(--accent); filter:none; }
+  .seg button.on { background:rgba(240,180,41,.15); border-color:var(--accent); color:#fff; font-weight:700; }
+  .toast { position:fixed; left:50%; top:84px; transform:translateX(-50%); z-index:50; max-width:min(92vw,460px); padding:.8em 1.3em; border-radius:12px; background:var(--card); border:1px solid var(--accent); color:#fff; font-size:.95rem; font-weight:600; box-shadow:0 10px 34px rgba(0,0,0,.55); display:flex; align-items:center; gap:.7em; animation:toastin .25s ease-out; }
+  .toast.ok { border-color:#58c27d; color:#b9f0cb; }
+  .toast .spin { width:1.05em; height:1.05em; border:2px solid rgba(240,180,41,.35); border-top-color:var(--accent); border-radius:50%; animation:spin .8s linear infinite; flex:none; }
+  @keyframes spin { to { transform:rotate(360deg); } } @keyframes toastin { from { opacity:0; transform:translate(-50%,-8px); } to { opacity:1; transform:translate(-50%,0); } }
+  .mgrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:12px; } .mgrid label { font-size:.8rem; color:var(--muted); }
+  .mprev { margin:0 0 6px; padding:.6em .9em; border:1px dashed var(--line); border-radius:10px; color:var(--muted); font-size:.9rem; } .mprev b { color:var(--accent); font-size:1.05rem; } .mprev.bad { border-color:var(--err); color:var(--err); }
+  /* After sign-in: choose Create event / Open existing event */
+  .gate { min-height:calc(100vh - 140px); display:grid; place-items:center; padding:clamp(14px,4vw,40px) 16px; }
+  .gatebox { width:min(760px,100%); background:var(--card); border:1px solid var(--line); border-top:4px solid var(--accent); border-radius:16px; padding:clamp(18px,4vw,36px); box-shadow:0 10px 40px rgba(0,0,0,.4); }
+  .gtitle { margin:0; text-align:center; font-size:clamp(1.4rem,3vw,1.9rem); } .gtitle span { color:var(--accent); }
+  .gsub { text-align:center; color:var(--muted); margin:6px 0 22px; }
+  .gchoices { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)); gap:14px; }
+  .gcard { display:grid; gap:6px; justify-items:center; text-align:center; padding:clamp(18px,3vw,28px) 16px; background:rgba(255,255,255,.03); border:1px solid var(--line); color:var(--text); border-radius:14px; font-weight:400; }
+  .gcard:hover { border-color:var(--accent); background:rgba(240,180,41,.08); filter:none; transform:translateY(-2px); transition:transform .15s; }
+  .gcard i { font-style:normal; font-size:2rem; line-height:1; } .gcard b { font-size:1.15rem; } .gcard span { color:var(--muted); font-size:.85rem; }
+  #gForm label { display:block; margin-bottom:14px; font-size:.85rem; color:var(--muted); }
+  .grow { display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; } .grow button { width:auto; padding:.7em 1.3em; }
+  .gevrow { display:flex; gap:10px; align-items:stretch; margin-bottom:10px; } .gevrow .gevent { margin-bottom:0; flex:1; min-width:0; } .gevrow .gdel { width:auto; align-self:center; padding:.7em 1.1em; font-size:.85rem; }
+  .gevent { display:grid; grid-template-columns:1fr auto; gap:2px 12px; width:100%; text-align:left; padding:.9em 1.1em; margin-bottom:10px; background:rgba(255,255,255,.03); border:1px solid var(--line); color:var(--text); border-radius:12px; font-weight:400; }
+  .gevent:hover { border-color:var(--accent); background:rgba(240,180,41,.08); filter:none; }
+  .gevent b { font-size:1.02rem; } .gevent span { grid-column:1; color:var(--muted); font-size:.82rem; } .gevent em { grid-column:2; grid-row:1 / span 2; align-self:center; font-style:normal; color:var(--accent); font-size:.82rem; }
+  .evchip { display:flex; align-items:center; gap:8px; max-width:46vw; } .evchip .evl { color:var(--muted); font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; } .evchip b { color:var(--accent); font-size:.9rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .evchip button { width:auto; padding:.3em .8em; font-size:.78rem; }
+  tr.clickrow { cursor:pointer; } tr.clickrow:hover td { filter:brightness(1.25); }
+  .pmember { margin-top:14px; padding-top:10px; border-top:1px solid var(--line); } .pmember h3 { margin:0 0 4px; font-size:1.02rem; }
+  .cnt { color:var(--muted); font-size:.85rem; margin-left:8px; }
+  .tvb-toolbar { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; }
+  .tvb-toolbar .hint { flex:1 1 100%; color:var(--muted); font-size:.85rem; }
+  .tvb-toolbar label { color:var(--muted); font-size:.8rem; }
+  .tvb-toolbar select, .tvb-toolbar input { width:auto; min-width:100px; margin:4px 0 0; }
+  .tvb-toolbar button { width:auto; }
+  .tvb-team-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr)); gap:8px; margin:0 0 14px; }
+  .tvb-team-entry { min-width:0; display:grid; gap:5px; padding:8px 10px; border:1px solid var(--line); border-radius:9px; background:rgba(255,255,255,.02); }
+  .tvb-team-entry label { color:var(--muted); font-size:.75rem; }
+  .tvb-team-entry input { width:100%; min-width:0; }
+  .tvb-bracket-wrap { width:100%; overflow-x:auto; padding:clamp(6px,1.2vw,16px); border:1px solid var(--line); border-radius:12px; }
+  .tvb-bracket { width:100%; min-width:calc(var(--tvb-round-count, 2) * 160px); display:grid; grid-template-columns:repeat(var(--tvb-round-count, 2),minmax(150px,1fr)); gap:clamp(6px,1vw,18px); align-items:stretch; }
+  .tvb-round { display:flex; flex-direction:column; justify-content:space-around; gap:14px; min-width:0; }
+  .tvb-round h3 { margin:0 0 8px; text-align:center; font-size:.85rem; color:var(--accent); text-transform:uppercase; }
+  .tvb-match { min-width:0; padding:clamp(5px,.7vw,10px); border:1px solid var(--line); border-radius:10px; background:rgba(255,255,255,.02); }
+  .tvb-match-label { margin:0 0 8px; color:var(--muted); font-size:.72rem; text-transform:uppercase; }
+  .tvb-slot { min-width:0; width:100%; display:flex; justify-content:space-between; gap:4px; margin-top:6px; padding:clamp(4px,.6vw,9px); border:1px solid var(--line); border-radius:7px; background:var(--bg); color:var(--text); text-align:left; font-size:clamp(.65rem,.8vw,.8rem); }
+  .tvb-slot span:first-child { min-width:0; overflow-wrap:anywhere; }
+  .tvb-slot:disabled { opacity:.55; cursor:not-allowed; }
+  .tvb-slot:not(:disabled):hover { border-color:var(--accent); }
+  .tvb-slot:focus-visible, .tvb-team-entry input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .tvb-slot.bye { color:var(--muted); justify-content:center; cursor:default; }
+  .tvb-slot.winner { color:#b9f0cb; border-color:#58c27d; background:rgba(88,194,125,.1); }
+  .tvb-slot.winner:disabled { opacity:1; }
+  .tvb-slot.loser { color:var(--err); border-color:var(--err); background:rgba(255,123,123,.08); }
+  .tvb-status { font-size:.65rem; }
+  .tvb-champion { min-height:64px; display:grid; place-items:center; padding:10px; text-align:center; border:2px dashed var(--line); border-radius:9px; color:var(--muted); font-size:.9rem; font-weight:700; }
+  .tvb-champion.filled { color:var(--accent); border-color:var(--accent); }
+  .tvb-trophy { font-size:2rem; line-height:1; }
+  .tvb-legend { margin-top:12px; color:var(--muted); font-size:.8rem; }
+  .tvb-notice { margin:0 0 10px; color:var(--muted); font-size:.85rem; }
+  .tvb-print-head, .tvb-print-footer { display:none; }
+  @media (max-width:760px) {
+    .tvb-bracket { min-width:calc(var(--tvb-round-count, 2) * 145px); grid-template-columns:repeat(var(--tvb-round-count, 2),minmax(135px,1fr)); }
+  }
+  @media (max-width:900px) { .bays { grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:420px) { .bays { grid-template-columns:1fr; } .top3 { grid-template-columns:1fr; } }
+  @page { size:landscape; margin:0; }
+  @media print {
+    body > .top, body > .foot, #side, #gate, .tvb-toolbar, .tvb-team-list, #tvbPrint, .tvb-notice { display:none !important; }
+    #appLayout { display:block !important; max-width:none !important; margin:0 !important; }
+    main.dash { display:block !important; max-width:none !important; margin:0 !important; padding:0 !important; }
+    main.dash > section[data-view]:not([data-view="bracket"]) { display:none !important; }
+    main.dash > section[data-view="bracket"] { display:block !important; margin:0 !important; padding:10mm !important; border:0 !important; background:#fff !important; color:#111 !important; box-shadow:none !important; }
+    .tvb-print-head { display:grid; grid-template-columns:100px 1fr 100px; align-items:center; margin-bottom:16px; color:#0a2463; text-align:center; }
+    .tvb-print-head img { width:82px; height:82px; object-fit:contain; }
+    .tvb-letterhead { display:grid; gap:3px; }
+    .tvb-letterhead strong { font-size:18pt; }
+    .tvb-letterhead span { font-size:11pt; }
+    .tvb-print-title { grid-column:1 / -1; margin-top:12px; font-size:14pt; font-weight:700; }
+    .phd { display:none !important; }
+    .tvb-bracket-wrap { overflow:visible !important; padding:0 !important; border:0 !important; }
+    .tvb-bracket { min-width:0 !important; grid-template-columns:repeat(var(--tvb-round-count, 2),minmax(0,1fr)) !important; gap:8px !important; }
+    .tvb-round { gap:8px !important; }
+    .tvb-round h3, .tvb-match-label { color:#0a2463 !important; }
+    .tvb-match { break-inside:avoid; padding:7px !important; border-color:#999 !important; background:#fff !important; }
+    .tvb-slot { padding:5px !important; border-color:#777 !important; background:#fff !important; color:#111 !important; font-size:9pt !important; }
+    .tvb-slot.winner { border:2px solid #16834a !important; background:#e1f6e9 !important; color:#116d39 !important; }
+    .tvb-slot.loser { border-color:#c93636 !important; background:#fde8e8 !important; color:#b11 !important; }
+    .tvb-champion { border-color:#805b00 !important; color:#333 !important; }
+    .tvb-champion.filled { color:#805b00 !important; }
+    .tvb-legend { color:#444 !important; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="logo-sm.png" alt="Cyber Warfare Force seal"><div><strong>PHILIPPINE NAVY</strong><span>HEADQUARTERS CYBER WARFARE FORCE, PN(P)</span></div></div>
+  <div class="hright"><div class="evchip" id="evChip" hidden><span class="evl">Event</span><b id="evName"></b><button type="button" class="ghost" id="changeEvent">Change event</button></div><div class="title"><img class="mark-sm" src="navmark-logo.svg" alt=""><span class="navmark">NAVMARK</span> &middot; Scorer Dashboard<span class="who" id="who"></span></div><button class="ghost" id="logout">Sign out</button></div>
+</header>
+<section id="gate" class="gate" hidden>
+  <div class="gatebox">
+    <h1 class="gtitle">Welcome<span id="gUser"></span></h1>
+    <p class="gsub" id="gSub">What would you like to do?</p>
+    <div class="gchoices" id="gChoices">
+      <button type="button" class="gcard" id="gCreate"><i>&#10133;</i><b>Create event</b><span>Start a new event, then record its scores</span></button>
+      <button type="button" class="gcard" id="gOpen"><i>&#128194;</i><b>Open existing event</b><span>Continue an event you already created</span></button>
+    </div>
+    <form id="gForm" hidden>
+      <label>Event name<input id="gName" required maxlength="60" placeholder="e.g. Annual Marksmanship Competition"></label>
+      <label>Date<input id="gDate" type="date"></label>
+      <label>Place<input id="gPlace" maxlength="60" placeholder="e.g. Naval Base Heracleo Alano"></label>
+      <p class="err" id="gErr" role="alert"></p>
+      <div class="grow"><button type="submit" id="gGo">Create and start recording</button><button type="button" class="ghost gback">Back</button></div>
+    </form>
+    <div id="gList" hidden>
+      <div id="gListBody"></div>
+      <div class="grow"><button type="button" class="ghost gback">Back</button></div>
+    </div>
+  </div>
+</section>
+<div class="layout" id="appLayout" hidden>
+<aside class="side" id="side">
+  <nav>
+    <button type="button" data-nav="record"><i>&#9998;</i><span>Record score</span></button>
+    <button type="button" data-nav="entries"><i>&#9776;</i><span>My entries</span></button>
+    <button type="button" data-nav="leaderboard"><i>&#9733;</i><span>Leaderboard</span></button>
+    <button type="button" data-nav="ranking"><i>&#9830;</i><span>Team ranking</span></button>
+    <button type="button" data-nav="teams"><i>&#9873;</i><span>Team entries</span></button>
+    <button type="button" data-nav="bracket"><i>&#9878;</i><span>Team vs Team</span></button>
+  </nav>
+</aside>
+<main class="dash">
+  <section class="panel" data-view="leaderboard"><h2>Leaderboard &mdash; Top 3 firers</h2><div class="stats top3" id="top3"></div>
+    <div id="pairSection" hidden><h2 style="margin-top:26px">Pair ranking</h2><div class="tablewrap" id="pairBoard"></div></div></section>
+
+  <section class="panel" data-view="record">
+    <h2 id="formTitle">Record a score</h2>
+    <p class="cnt" id="formNote" hidden style="margin:-6px 0 12px"></p>
+    <form id="add">
+      <div class="grid2">
+        <label>Bay
+          <select id="bay" required>
+            <option value="">Choose bay...</option>
+          </select>
+        </label>
+        <label id="typeLbl">Entry type
+          <select id="entryType">
+            <option value="team">Team</option>
+            <option value="pair">Pair</option>
+            <option value="individual" selected>Individual</option>
+          </select>
+        </label>
+        <label id="teamLbl" hidden><span id="teamLblText">Team name</span><input id="teamName" maxlength="30" placeholder="e.g. Team 1"></label>
+        <label id="npLbl">Number of players<input id="numPlayers" type="number" min="1" max="10" step="1" value="1" inputmode="numeric"></label>
+        <label>Type of gun
+          <select id="gun" required>
+            <option value="">Select...</option>
+            <option>Caliber .45</option>
+            <option>9mm Pistol</option>
+          </select>
+        </label>
+      </div>
+      <div id="bay4Box" hidden>
+        <label style="font-size:.8rem;color:var(--muted)">Bay 4 &mdash; team total time (sec)<input id="bay4Time" type="number" min="0.1" step="0.1" placeholder="seconds" style="max-width:320px"></label>
+        <p class="cnt" style="margin:8px 0 14px">Bay 4 is only the team's time. Type the team name above, then the time in seconds.</p>
+      </div>
+      <fieldset id="playerSet" style="border:0;padding:0;margin:0;min-width:0">
+      <div class="legend" id="legend"></div>
+      <div id="players"></div>
+      <p><button type="button" class="ghost" id="addPlayer">+ Add player</button> <span class="cnt" id="cnt"></span></p>
+      </fieldset>
+      <div class="teambar" id="teamBar" hidden></div>
+      <button type="submit" id="save">Add</button> <button type="button" class="ghost" id="cancel" hidden>Cancel</button>
+      <p class="err" id="err" role="alert"></p>
+    </form>
+  </section>
+
+  <section class="panel" data-view="ranking">
+    <div class="phd"><h2 id="rankTitle">Team ranking</h2>
+      <div class="hbtns"><button type="button" class="reportbtn" id="printRank" title="Download the final team ranking as an Excel report">Print report</button>
+      <div class="menuwrap"><button type="button" class="burger" id="rankBtn" aria-label="Team ranking options" aria-haspopup="true">&#9776;</button>
+        <div class="menu" id="rankMenu" hidden></div></div></div>
+    </div>
+    <div class="seg" id="rankSeg" role="group" aria-label="What to rank">
+      <span class="segl">Show</span>
+      <button type="button" data-g="team">Teams</button><button type="button" data-g="pair">Pairs</button>
+    </div>
+    <div class="tablewrap" id="teamRank"></div>
+  </section>
+
+  <section class="panel" data-view="teams">
+    <h2>Team entries</h2>
+    <div class="tablewrap" id="teams"></div>
+  </section>
+
+  <section class="panel" data-view="bracket">
+    <div class="tvb-print-head">
+      <img src="logo-sm.png" alt="">
+      <div class="tvb-letterhead"><strong>PHILIPPINE NAVY</strong><span>HEADQUARTERS CYBER WARFARE FORCE, PN(P)</span><span>Naval Base Heracleo Alano</span><span>Sangley Point Cavite City</span></div>
+      <span></span>
+      <div class="tvb-print-title">TEAM VS TEAM BRACKET</div>
+    </div>
+    <div class="phd"><h2>Team vs Team bracket</h2><button type="button" class="reportbtn" id="tvbPrint" title="Print the Team vs Team bracket">Print bracket</button></div>
+    <div class="tvb-toolbar">
+      <span class="hint">Edit team names below. Select a team in a matchup to advance it; changing a result clears only its affected later matches.</span>
+      <label for="tvbTeamCount">Number of teams<select id="tvbTeamCount">
+        <option value="2">2 teams</option><option value="4">4 teams</option><option value="8" selected>8 teams</option>
+        <option value="16">16 teams</option><option value="32">32 teams</option><option value="custom">Custom (2-32)</option>
+      </select></label>
+      <label id="tvbCustomCountWrap" hidden for="tvbCustomCount">Custom count<input id="tvbCustomCount" type="number" min="2" max="32" step="1" value="8"></label>
+      <button type="button" class="ghost" id="tvbAddTeam">Add team</button>
+      <button type="button" class="ghost" id="tvbRemoveTeam">Remove team</button>
+      <button type="button" class="reportbtn" id="tvbGenerate">Generate new bracket</button>
+      <button type="button" class="ghost" id="tvbUndo">Undo last result</button>
+      <button type="button" class="ghost" id="tvbReset">Reset tournament</button>
+    </div>
+    <p class="tvb-notice" id="tvbNotice" role="status" aria-live="polite" hidden></p>
+    <div class="tvb-team-list" id="tvbTeamList" aria-label="Tournament team names"></div>
+    <div class="tvb-bracket-wrap">
+      <div class="tvb-bracket" id="tvbBracket" aria-label="Tournament bracket"></div>
+      <p class="tvb-legend">Winners advance automatically. Teams that receive a bye advance to the next round. Bracket changes are saved in this browser for the current user and event.</p>
+    </div>
+  </section>
+
+  <section class="panel" data-view="entries">
+    <div class="phd"><h2 id="entriesTitle">My entries</h2>
+      <div class="hbtns"><div class="menuwrap"><button type="button" class="reportbtn" id="printEntries" aria-haspopup="true" title="Download an Excel report">Print report &#9662;</button>
+        <div class="menu" id="printMenu" hidden><button type="button" data-print="bay" id="printBayOpt">This bay only</button><button type="button" data-print="all">All bays (1 file)</button></div></div>
+      <div class="menuwrap"><button type="button" class="burger" id="entriesBtn" aria-label="Choose bay" aria-haspopup="true">&#9776;</button>
+        <div class="menu" id="entriesMenu" hidden></div></div></div>
+    </div>
+    <div class="seg" id="genderSeg" role="group" aria-label="Category">
+      <span class="segl">Category</span>
+      <button type="button" data-g="all">All shooters</button><button type="button" data-g="Male">Male</button><button type="button" data-g="Female">Female</button>
+    </div>
+    <div class="tablewrap" id="list"></div>
+  </section>
+</main>
+</div>
+<dialog id="mDlg" style="width:min(620px,94vw)">
+  <form id="mForm" method="dialog">
+    <h2 style="margin-top:0">Edit entry</h2>
+    <div class="mgrid">
+      <label>Rank<input id="mRank" required maxlength="20"></label>
+      <label>Name<input id="mName" required maxlength="40"></label>
+      <label>Gender<select id="mGender" required><option value="">Select...</option><option>Male</option><option>Female</option></select></label>
+      <label>Unit<input id="mUnit" required maxlength="40"></label>
+      <label>Type of gun<select id="mGun" required><option value="">Select...</option><option>Caliber .45</option><option>9mm Pistol</option></select></label>
+      <label>Bay<select id="mBay" required><option value="">Choose...</option></select></label>
+    </div>
+    <div class="mgrid" style="grid-template-columns:repeat(auto-fit,minmax(86px,1fr))">
+      <label title="Alpha">A<input id="mA" class="mc" type="number" min="0" max="10" step="1" placeholder="0"></label>
+      <label title="Charlie">C<input id="mC" class="mc" type="number" min="0" max="10" step="1" placeholder="0"></label>
+      <label title="Delta">D<input id="mD" class="mc" type="number" min="0" max="10" step="1" placeholder="0"></label>
+      <label>Plates<input id="mPl" class="mc" type="number" min="0" max="10" step="1" placeholder="0"></label>
+      <label>Missed<input id="mM" class="mc" type="number" min="0" max="10" step="1" placeholder="0"></label>
+      <label>Time (sec)<input id="mTime" type="number" min="0.1" step="0.1" required placeholder="seconds"></label>
+    </div>
+    <p class="mprev" id="mPrev">-</p>
+    <p class="err" id="mErr" role="alert"></p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px">
+      <button type="button" class="ghost" id="mCancel">Cancel</button>
+      <button type="submit">Save changes</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="bayDlg" style="width:min(540px,94vw)">
+  <form id="bayForm" method="dialog">
+    <h2 style="margin-top:0" id="bayDlgTitle">Add a bay</h2>
+    <p class="cnt" id="bayDlgSub" style="margin:0 0 14px"></p>
+    <label id="bPickLbl" hidden style="display:block;font-size:.8rem;color:var(--muted);margin-bottom:12px">Bay to edit<select id="bPick" style="max-width:240px"></select></label>
+    <label style="display:block;font-size:.8rem;color:var(--muted);margin-bottom:12px">Bay name (optional)<input id="bName" maxlength="30" placeholder="e.g. Rifle range  (blank = Bay number)" style="max-width:340px"></label>
+    <div class="mgrid" style="grid-template-columns:repeat(auto-fit,minmax(118px,1fr))">
+      <label>Points per A<input id="bA" type="number" min="0" step="1" required></label>
+      <label>Points per C<input id="bC" type="number" min="0" step="1" required></label>
+      <label>Points per D<input id="bD" type="number" min="0" step="1" required></label>
+      <label>Points per Plate<input id="bPl" type="number" min="0" step="1" required></label>
+      <label>Points lost per Missed<input id="bMi" type="number" min="0" step="1" required></label>
+    </div>
+    <label style="display:block;font-size:.8rem;color:var(--muted)">Maximum score for this bay<input id="bMax" type="number" min="1" step="1" required placeholder="a score can never go over this" style="max-width:340px"></label>
+    <p class="err" id="bErr" role="alert"></p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px">
+      <button type="button" class="ghost" id="bCancel">Cancel</button>
+      <button type="submit" id="bGo">Add bay</button>
+    </div>
+  </form>
+</dialog>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<dialog id="fDlg" style="width:min(640px,94vw)">
+  <div id="fInfo"></div>
+  <div style="display:flex;justify-content:flex-end;margin-top:14px"><button type="button" class="ghost" id="fClose">Close</button></div>
+</dialog>
+<footer class="foot"><b class="navmark">NAVMARK</b> &middot; Naval Marksmanship Assessment and Recording System<br><b>PHILIPPINE NAVY</b> &middot; Headquarters Cyber Warfare Force, PN(P)<br>Naval Base Heracleo Alano &middot; Sangley Point Cavite City</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script src="logo-data.js?v=1795069890"></script>
+<script src="report.js?v=1795402661"></script>
+<script src="auth.js?v=1795418013"></script>
+<script>
+const session = requireRole("user");
+if (session) {
+  $("who").textContent = "Signed in as " + session.username;
+  $("logout").onclick = logout;
+  const MAX_PLAYERS = 10;
+  const playersEl = $("players");
+  const players = () => [...playersEl.querySelectorAll(".player")];
+  const bayNo = () => Number($("bay").value) || 0;
+  const isTimeMode = () => $("bay").value === "time";
+  // Entry type: Team / Pair / Individual. A team or pair has a name (a pair's key is prefixed so a pair and a team can share a name).
+  const entryType = () => $("entryType").value;
+  const playerLimit = () => entryType() === "team" ? MAX_PLAYERS : entryType() === "pair" ? 2 : 1;
+  const typeWord = () => entryType() === "pair" ? "Pair" : "Team";
+  const groupName = () => entryType() === "individual" ? "" : $("teamName").value.trim();
+  const groupKey = () => { const n = groupName().toLowerCase(); return n ? (entryType() === "pair" ? "pair:" + n : n) : ""; };   // "Team time (Bay 4 time)": the team's time only
+  const shakeCard = el => { el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); try { if (navigator.vibrate) navigator.vibrate([90, 50, 90]); } catch {} };
+  const COUNT_MAX = 10;   // each of A, C, D, Plates, Missed: 0-10
+  const cnum = (p, k) => { const v = p.querySelector("." + k).value; return v === "" ? 0 : Number(v); };
+  const readPlayer = p => {
+    const c = { a: cnum(p, "pa"), c: cnum(p, "pc"), d: cnum(p, "pd"), plates: cnum(p, "ppl"), missed: cnum(p, "pm") };
+    const time = Number(p.querySelector(".ptime").value);
+    return { el: p, rank: p.querySelector(".prank").value.trim(), shooter: p.querySelector(".pname").value.trim(), unit: p.querySelector(".punit").value.trim(), gender: p.querySelector(".pgender").value,
+      c, time, validCounts: Object.values(c).every(v => Number.isInteger(v) && v >= 0 && v <= COUNT_MAX), points: calcPoints(bayNo(), c), complete: time > 0 && bayNo() > 0 };
+  };
+  function playerHTML(n) {
+    return `<div class="phead"><span class="pno">Player ${n}</span>
+        <label>Rank<input class="prank" required maxlength="20" placeholder="e.g. Pvt, Sgt"></label>
+        <label>Name<input class="pname" required maxlength="40"></label>
+        <label>Gender
+          <select class="pgender" required><option value="">Select...</option><option>Male</option><option>Female</option></select></label>
+        <label>Unit<input class="punit" required maxlength="40"></label>
+        <button type="button" class="danger rm">Remove</button></div>
+      <div class="pin">
+        <label title="Alpha">A<input class="pa" type="number" min="0" max="10" step="1" placeholder="0"></label>
+        <label title="Charlie">C<input class="pc" type="number" min="0" max="10" step="1" placeholder="0"></label>
+        <label title="Delta">D<input class="pd" type="number" min="0" max="10" step="1" placeholder="0"></label>
+        <label>Plates<input class="ppl" type="number" min="0" max="10" step="1" placeholder="0"></label>
+        <label>Missed<input class="pm" type="number" min="0" max="10" step="1" placeholder="0"></label>
+        <label>Score<input class="pscore2" readonly tabindex="-1" placeholder="-"></label>
+        <label>Time (sec)<input class="ptime" type="number" min="0.1" step="0.1" placeholder="seconds" required></label>
+        <label>Hit factor<input class="phf" readonly tabindex="-1" placeholder="-"></label>
+      </div>
+      <div class="pres">Score: <span>-</span></div>`;
+  }
+  function numberPlayers() {
+    const l = players();
+    const isTeam = entryType() === "team";   // a pair always has 2 players, an individual 1: only a team can add / remove players
+    l.forEach((p, i) => { p.querySelector(".pno").textContent = "Player " + (i + 1); p.querySelector(".rm").hidden = l.length < 2 || !!editingId || !isTeam; });
+    $("addPlayer").hidden = !!editingId || l.length >= playerLimit();
+    $("cnt").textContent = editingId || !isTeam ? "" : l.length + " / " + MAX_PLAYERS + " players";
+    $("npLbl").hidden = !!editingId;
+    $("numPlayers").disabled = !!editingId || !isTeam;
+    if (document.activeElement !== $("numPlayers")) $("numPlayers").value = l.length;   // the box always shows how many player cards there are
+  }
+  // "Number of players" beside the team name: type a number and that many player cards appear (1-10).
+  const cardEmpty = el => [...el.querySelectorAll("input:not([readonly]), select")].every(x => x.value === "");
+  $("numPlayers").addEventListener("keydown", e => { if (["e", "E", "-", "+", ".", ","].includes(e.key)) e.preventDefault(); });
+  $("numPlayers").addEventListener("input", () => {
+    const d = $("numPlayers").value.replace(/\D/g, "");
+    if (d === "") return;   // still typing
+    const want = Math.min(MAX_PLAYERS, Math.max(1, Number(d)));
+    if ($("numPlayers").value !== String(want)) $("numPlayers").value = String(want);
+    for (let i = 0; i < MAX_PLAYERS && players().length < want; i++) addPlayer();
+    for (let i = 0; i < MAX_PLAYERS && players().length > want; i++) {
+      const last = players()[players().length - 1];
+      if (!cardEmpty(last)) { shakeCard(last); showToast("Player " + players().length + " already has information. Use Remove on that player first.", "", 3200); break; }
+      last.remove();
+    }
+    numberPlayers(); updateTotal();
+  });
+  $("numPlayers").addEventListener("blur", () => { $("numPlayers").value = players().length; });
+  let lastEntryType = entryType();
+  function applyEntryType() {   // shows the name box for a Team / Pair, and sets how many player cards: Individual 1, Pair 2, Team as many as you want
+    const type = entryType();
+    lastEntryType = type;
+    $("typeLbl").hidden = !!editingId; $("teamLbl").hidden = type === "individual" || !!editingId;
+    $("teamLblText").textContent = type === "pair" ? "Pair name" : "Team name";
+    $("teamName").placeholder = type === "pair" ? "e.g. Pair 1" : "e.g. Team 1";
+    if (type === "individual") $("teamName").value = "";
+    if (!editingId && type !== "team") {
+      const want = type === "pair" ? 2 : 1;
+      for (let i = 0; i < MAX_PLAYERS && players().length < want; i++) addPlayerRaw();
+      while (players().length > want) players()[players().length - 1].remove();
+    }
+    numberPlayers(); updateTotal();
+  }
+  function addPlayerRaw() { const d = document.createElement("div"); d.className = "player"; d.innerHTML = playerHTML(players().length + 1); playersEl.appendChild(d); return d; }
+  function addPlayer() {
+    if (players().length >= playerLimit()) return null;
+    const d = document.createElement("div"); d.className = "player"; d.innerHTML = playerHTML(players().length + 1);
+    playersEl.appendChild(d); numberPlayers(); updateTotal(); return d;
+  }
+  $("addPlayer").onclick = () => { const p = addPlayer(); if (p) p.querySelector(".prank").focus(); };
+  playersEl.addEventListener("click", e => { if (e.target.classList.contains("rm")) { e.target.closest(".player").remove(); numberPlayers(); updateTotal(); } });
+  // The count boxes can never hold more than 10: typing is clamped, and "e", "-", "+" and "." are blocked.
+  // The Score can never go over the bay's maximum (Bay 1: 70, Bay 2: 80, Bay 3: 150): a count that would push it over is pulled back to the highest allowed number, and the card shakes.
+  function enforceBayMax(box) {
+    const bay = bayNo(); if (!bay) return;
+    const card = box.closest(".player"), max = bayMax(bay), pts = () => calcPoints(bay, readPlayer(card).c);
+    if (pts() <= max) { box.dataset.last = box.value; return; }
+    if (box.classList.contains("pm")) {   // more misses is not the cause: put back the previous number
+      box.value = box.dataset.last || "";
+    } else {
+      let n = Number(box.value || 0);
+      while (n > 0 && pts() > max) { n--; box.value = String(n); }
+    }
+    box.dataset.last = box.value;
+    shakeCard(card);
+  }
+  const isCount = el => ["pa", "pc", "pd", "ppl", "pm"].some(c => el.classList && el.classList.contains(c));
+  playersEl.addEventListener("keydown", e => { if (isCount(e.target) && ["e", "E", "-", "+", ".", ","].includes(e.key)) e.preventDefault(); });
+  playersEl.addEventListener("input", e => {   // capture phase: runs before the score is recalculated
+    if (!isCount(e.target)) return;
+    const digits = e.target.value.replace(/\D/g, "");
+    if (digits === "") { if (e.target.value !== "") e.target.value = ""; return; }
+    const n = Math.min(COUNT_MAX, Number(digits));
+    if (e.target.value !== String(n)) e.target.value = String(n);
+    enforceBayMax(e.target);
+  }, true);
+  playersEl.addEventListener("paste", e => { if (isCount(e.target)) { e.preventDefault(); const n = Math.min(COUNT_MAX, Number((e.clipboardData.getData("text") || "").replace(/\D/g, "")) || 0); e.target.value = String(n); enforceBayMax(e.target); updateTotal(); } });
+  playersEl.addEventListener("input", updateTotal);
+  [$("bay"), $("teamName"), $("bay4Time")].forEach(x => x.addEventListener("input", updateTotal));
+  $("entryType").addEventListener("change", () => {
+    const type = entryType(), want = type === "team" ? null : type === "pair" ? 2 : 1;
+    const removed = want === null ? [] : players().slice(want).filter(p => !cardEmpty(p));
+    if (removed.length && !confirm("Changing to " + (type === "pair" ? "Pair" : "Individual") + " will remove the information in " + removed.length + " extra player card" + (removed.length === 1 ? "" : "s") + ". Continue?")) {
+      $("entryType").value = lastEntryType;
+      return;
+    }
+    applyEntryType();
+  });
+
+  // Live score per player (counts x bay values, minus missed shots) and hit factor (score / time).
+  function updateTotal() {
+    const bay = bayNo(), b4 = isTimeMode(), v = bayValues(b4 ? 1 : bay);
+    // Bay 4 = team time only: hide the players, require the team name and the time.
+    $("playerSet").hidden = b4; $("playerSet").disabled = b4; $("bay4Box").hidden = !b4;
+    $("npLbl").hidden = b4 || !!editingId;   // no player count when only the team time is being entered
+    if (b4 && entryType() === "individual" && !editingId) { $("entryType").value = "team"; applyEntryType(); return; }   // a team time belongs to a team or a pair
+    $("bay4Time").required = b4 && !editingId; $("teamName").required = b4 && entryType() !== "individual"; $("gun").required = !b4;
+    if (b4) {
+      const nm = groupName(), tt = Number($("bay4Time").value), bar = $("teamBar");
+      bar.hidden = !nm; bar.innerHTML = `<span class="tl">Bay 4 &middot; ${typeWord()} ${esc(nm)} &middot; ${typeWord().toLowerCase()} time</span><b class="big">${tt > 0 ? fmt(tt) + "s" : "-"}</b>`;
+      return;
+    }
+    $("legend").innerHTML = bay ? `${esc(bayName(bay))} (${bayKind(bay)}): <b>A = ${v.A}</b> &middot; <b>C = ${v.C}</b> &middot; <b>D = ${v.D}</b> &middot; <b>Plate = ${v.plate}</b> &middot; <b>Missed = &minus;${v.miss}</b> each &mdash; <b>maximum score ${bayMax(bay)}</b> &mdash; Hit factor = Score &divide; Time`
+      : "Choose the bay first: Bays 1-2 are minor (A 5, C 3, D 2) and Bay 3 is major (A 10, C 5, D 3). Plate = 5, Missed = &minus;5.";
+    const done = [];
+    players().forEach(el => {
+      const p = readPlayer(el);
+      const over = bay && p.validCounts && p.points > bayMax(bay);
+      el.querySelector(".pscore2").value = bay && p.validCounts ? p.points : "";
+      el.classList.toggle("over", !!over);
+      if (over && (el.dataset.over !== "1" || el.dataset.sig !== String(p.points))) {   // just went over, or changed while over: shake (and vibrate a phone)
+        shakeCard(el);
+      }
+      el.dataset.over = over ? "1" : "0"; el.dataset.sig = String(p.points);
+      el.querySelector(".pscore2").style.borderColor = over ? "var(--err)" : ""; el.querySelector(".pscore2").style.color = over ? "var(--err)" : "";
+      el.querySelector(".phf").value = bay && p.validCounts && p.complete ? fmt(p.points / p.time) : "";
+      el.querySelector(".pres span").innerHTML = !bay ? "choose a bay" : !p.validCounts ? "each count must be a whole number from 0 to 10" :
+        `A ${p.c.a}&times;${v.A} + C ${p.c.c}&times;${v.C} + D ${p.c.d}&times;${v.D} + Plates ${p.c.plates}&times;${v.plate} &minus; Missed ${p.c.missed}&times;${v.miss} = <b>${p.points}</b>` +
+        (over ? ` <span style="color:var(--err)">&mdash; over the ${esc(bayName(bay))} maximum of ${bayMax(bay)}!</span>` : "") +
+        (p.complete ? ` &nbsp;&rarr;&nbsp; ${p.points} &divide; ${fmt(p.time)}s = hit factor <b>${fmt(p.points / p.time)}</b>` : "");
+      if (p.complete && p.validCounts) done.push(p);
+    });
+    const hasTeam = !editingId && groupName() !== "";
+    const bar = $("teamBar");
+    if (!hasTeam) { bar.hidden = true; return; }
+    const name = esc(groupName());
+    if (!bay) { bar.hidden = false; bar.innerHTML = `<b>${name}</b> &mdash; choose the bay to see the team's total score.`; return; }
+    const ok = players().map(readPlayer).filter(p => p.validCounts);   // every player's score counts, even before their time is typed
+    const pts = ok.reduce((a, p) => a + p.points, 0), tm = ok.reduce((a, p) => a + (p.time > 0 ? p.time : 0), 0);
+    bar.hidden = false;
+    const hfs = done.map(p => p.points / p.time), hf = hfs.reduce((a, b) => a + b, 0);   // every player's hit factor added up
+    bar.innerHTML = `<span class="tl">${esc(bayName(bay))} &middot; ${typeWord()} ${name} &middot; ${typeWord().toLowerCase()} hit factor</span><b class="big">${hfs.length ? fmt(hf) : "-"}</b>` +
+      `<span class="ts">${hfs.length ? hfs.map(fmt).join(" + ") + " = <b>" + fmt(hf) + "</b>" : "add each player's time to get their hit factor"} (sum of the players' hit factors)</span>` +
+      `<span class="ts">Total score <b>${fmt(pts)}</b> &middot; total time <b>${fmt(tm)}s</b></span>` +
+      `<span class="ts">Team score: ${fmt(pts)} &divide; ${TEAM_SIZE} = <b>${fmt(pts / TEAM_SIZE)}</b></span>` +
+      `<span class="ts">${ok.length} player${ok.length === 1 ? "" : "s"} added${done.length < ok.length ? " &middot; some times still missing" : ""}</span>`;
+  }
+  const resetForm = () => { $("add").reset(); $("formNote").hidden = true; playersEl.innerHTML = ""; addPlayer(); applyEntryType(); };
+
+  const TVB_MIN_TEAMS = 2, TVB_MAX_TEAMS = 32, TVB_DEFAULT_TEAMS = 8;
+  const TVB_SAVE_ERROR = "Tournament changes could not be saved in this browser.";
+  const tvbDefaultTeams = count => Array.from({ length: count }, (_, i) => ({ id: "team-" + (i + 1), name: "Team " + (i + 1) }));
+  let tvbTeams = tvbDefaultTeams(TVB_DEFAULT_TEAMS);
+  let tvbResults = {};
+  let tvbHistory = [];
+  let tvbRounds = [];
+
+  function tvbStorageKey() {
+    return "navmark:team-vs-team:v1:" + session.username + ":" + (activeEvent ? activeEvent.id : "none");
+  }
+  function showTvbNotice(message) {
+    $("tvbNotice").textContent = message;
+    $("tvbNotice").hidden = !message;
+  }
+  function saveTvbState() {
+    try {
+      localStorage.setItem(tvbStorageKey(), JSON.stringify({ teams: tvbTeams, results: tvbResults }));
+      if ($("tvbNotice").textContent === TVB_SAVE_ERROR) showTvbNotice("");
+    } catch (error) {
+      console.error("Could not save the Team vs Team bracket.", error);
+      showTvbNotice(TVB_SAVE_ERROR);
+    }
+  }
+  function makeTvbRounds() {
+    let capacity = 1;
+    while (capacity < tvbTeams.length) capacity *= 2;
+    const byes = capacity - tvbTeams.length, slots = [];
+    for (let i = 0; i < byes; i++) slots.push(tvbTeams[i].id, null);
+    for (let i = byes; i < tvbTeams.length; i += 2) slots.push(tvbTeams[i].id, tvbTeams[i + 1].id);
+    let matchNumber = 1, nodeNumber = 1;
+    const rounds = [];
+    let matches = [];
+    for (let i = 0; i < slots.length; i += 2) {
+      const number = slots[i] && slots[i + 1] ? matchNumber++ : null;
+      matches.push({ id: "m" + nodeNumber++, number, a: { teamId: slots[i] }, b: { teamId: slots[i + 1] } });
+    }
+    rounds.push(matches);
+    while (matches.length > 1) {
+      const previous = matches;
+      matches = [];
+      for (let i = 0; i < previous.length; i += 2) {
+        matches.push({
+          id: "m" + nodeNumber++, number: matchNumber++,
+          a: { matchId: previous[i].id }, b: { matchId: previous[i + 1].id }
+        });
+      }
+      rounds.push(matches);
+    }
+    return rounds;
+  }
+  function tvbEntrant(roundIndex, source) {
+    if (source.teamId !== undefined) return source.teamId ? { id: source.teamId, state: "ready" } : { id: null, state: "bye" };
+    const parent = tvbRounds[roundIndex - 1].find(match => match.id === source.matchId);
+    const id = parent && tvbMatchWinner(roundIndex - 1, parent);
+    return id ? { id, state: "ready" } : { id: null, state: "waiting" };
+  }
+  function tvbMatchWinner(roundIndex, match) {
+    const a = tvbEntrant(roundIndex, match.a), b = tvbEntrant(roundIndex, match.b);
+    if (a.state === "ready" && b.state === "bye") return a.id;
+    if (b.state === "ready" && a.state === "bye") return b.id;
+    if (a.state !== "ready" || b.state !== "ready" || a.id === b.id) return null;
+    return tvbResults[match.id] === a.id || tvbResults[match.id] === b.id ? tvbResults[match.id] : null;
+  }
+  function tvbRoundName(roundIndex) {
+    const matchCount = tvbRounds[roundIndex].length;
+    if (matchCount === 1) return "Finals";
+    if (matchCount === 2) return roundIndex === 0 && tvbTeams.length !== 4 ? "Round 1" : "Semifinals";
+    if (matchCount === 4) return roundIndex === 0 ? "Round 1" : "Quarterfinals";
+    return "Round " + (roundIndex - Math.max(0, tvbRounds.length - Math.ceil(Math.log2(TVB_MAX_TEAMS))) + 1);
+  }
+  function tvbTeamName(id) {
+    const index = tvbTeams.findIndex(team => team.id === id);
+    const team = index < 0 ? null : tvbTeams[index];
+    return team && team.name.trim() ? team.name.trim() : "Team " + (index + 1);
+  }
+  function renderTvbTeams() {
+    const list = $("tvbTeamList");
+    list.replaceChildren();
+    tvbTeams.forEach((team, index) => {
+      const entry = document.createElement("div");
+      entry.className = "tvb-team-entry";
+      const label = document.createElement("label");
+      label.textContent = "Team " + (index + 1) + " name";
+      label.htmlFor = "tvbName-" + team.id;
+      const input = document.createElement("input");
+      input.id = label.htmlFor;
+      input.type = "text";
+      input.maxLength = 40;
+      input.placeholder = "Team " + (index + 1);
+      input.value = team.name;
+      input.dataset.teamId = team.id;
+      input.setAttribute("aria-label", "Team " + (index + 1) + " name");
+      entry.append(label, input);
+      list.appendChild(entry);
+    });
+  }
+  function renderTvbSlot(match, entrant, other, winner) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "tvb-slot";
+    const label = document.createElement("span");
+    if (entrant.state === "bye") {
+      button.classList.add("bye");
+      button.disabled = true;
+      label.textContent = "BYE";
+      button.appendChild(label);
+      return button;
+    }
+    if (entrant.state === "waiting") {
+      button.disabled = true;
+      label.textContent = "Waiting for winner...";
+      button.appendChild(label);
+      return button;
+    }
+    const hasBye = other.state === "bye";
+    button.dataset.match = match.id;
+    button.dataset.teamId = entrant.id;
+    button.disabled = hasBye || other.state !== "ready" || entrant.id === other.id;
+    label.textContent = tvbTeamName(entrant.id);
+    button.appendChild(label);
+    if (winner === entrant.id || hasBye) {
+      button.classList.add("winner");
+      const status = document.createElement("span");
+      status.className = "tvb-status";
+      status.textContent = hasBye ? "BYE ADVANCE" : "WINNER";
+      button.appendChild(status);
+    } else if (winner) {
+      button.classList.add("loser");
+      const status = document.createElement("span");
+      status.className = "tvb-status";
+      status.textContent = "LOSER";
+      button.appendChild(status);
+    }
+    return button;
+  }
+  function renderTvbBracket() {
+    tvbRounds = makeTvbRounds();
+    const bracket = $("tvbBracket");
+    bracket.style.setProperty("--tvb-round-count", String(tvbRounds.length + 1));
+    bracket.replaceChildren();
+    tvbRounds.forEach((round, roundIndex) => {
+      const section = document.createElement("section");
+      section.className = "tvb-round";
+      const heading = document.createElement("h3");
+      heading.textContent = tvbRoundName(roundIndex);
+      section.appendChild(heading);
+      round.forEach(match => {
+        const a = tvbEntrant(roundIndex, match.a), b = tvbEntrant(roundIndex, match.b);
+        const winner = tvbMatchWinner(roundIndex, match);
+        const card = document.createElement("div");
+        card.className = "tvb-match";
+        const label = document.createElement("p");
+        label.className = "tvb-match-label";
+        label.textContent = match.number ? "Match " + match.number : "BYE - advances automatically";
+        const slots = document.createElement("div");
+        slots.className = "tvb-slots";
+        slots.append(renderTvbSlot(match, a, b, winner), renderTvbSlot(match, b, a, winner));
+        card.append(label, slots);
+        section.appendChild(card);
+      });
+      bracket.appendChild(section);
+    });
+    const championSection = document.createElement("section");
+    championSection.className = "tvb-round";
+    const championHeading = document.createElement("h3");
+    championHeading.textContent = "Championship";
+    const championCard = document.createElement("div");
+    championCard.className = "tvb-match";
+    const championLabel = document.createElement("p");
+    championLabel.className = "tvb-match-label";
+    championLabel.textContent = "Tournament champion";
+    const championBox = document.createElement("div");
+    championBox.className = "tvb-champion";
+    const champion = tvbMatchWinner(tvbRounds.length - 1, tvbRounds[tvbRounds.length - 1][0]);
+    if (champion) championBox.classList.add("filled");
+    const trophy = document.createElement("span");
+    trophy.className = "tvb-trophy";
+    trophy.setAttribute("aria-hidden", "true");
+    trophy.hidden = !champion;
+    trophy.textContent = "\u{1F3C6}";
+    const championName = document.createElement("span");
+    championName.textContent = champion ? tvbTeamName(champion) : "Champion will appear here";
+    championBox.append(trophy, championName);
+    championCard.append(championLabel, championBox);
+    championSection.append(championHeading, championCard);
+    bracket.appendChild(championSection);
+    $("tvbUndo").disabled = !tvbHistory.length;
+  }
+  function syncTvbControls() {
+    const count = tvbTeams.length;
+    const preset = [2, 4, 8, 16, 32].includes(count);
+    $("tvbTeamCount").value = preset ? String(count) : "custom";
+    $("tvbCustomCountWrap").hidden = preset;
+    $("tvbCustomCount").value = String(count);
+    $("tvbAddTeam").disabled = count >= TVB_MAX_TEAMS;
+    $("tvbRemoveTeam").disabled = count <= TVB_MIN_TEAMS;
+    renderTvbTeams();
+  }
+  function applyTvbCount(count, announce = true) {
+    if (!Number.isInteger(count) || count < TVB_MIN_TEAMS || count > TVB_MAX_TEAMS || count === tvbTeams.length) return;
+    tvbTeams = tvbTeams.slice(0, count);
+    while (tvbTeams.length < count) {
+      const index = tvbTeams.length;
+      tvbTeams.push({ id: "team-" + (index + 1), name: "Team " + (index + 1) });
+    }
+    tvbResults = {};
+    tvbHistory = [];
+    syncTvbControls();
+    renderTvbBracket();
+    showTvbNotice(announce ? "Team count changed; the bracket was regenerated and match results were cleared." : "");
+    saveTvbState();
+  }
+  function clearTvbDownstream(matchId, roundIndex) {
+    const nextRound = tvbRounds[roundIndex + 1] || [];
+    nextRound.forEach(match => {
+      if (match.a.matchId !== matchId && match.b.matchId !== matchId) return;
+      delete tvbResults[match.id];
+      clearTvbDownstream(match.id, roundIndex + 1);
+    });
+  }
+  function restoreTvbState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(tvbStorageKey()) || "null");
+      if (!saved) {
+        tvbTeams = tvbDefaultTeams(TVB_DEFAULT_TEAMS);
+        tvbResults = {};
+      } else {
+        if (!Array.isArray(saved.teams) || saved.teams.length < TVB_MIN_TEAMS || saved.teams.length > TVB_MAX_TEAMS ||
+            saved.teams.some(team => !team || typeof team.id !== "string" || typeof team.name !== "string") ||
+            new Set(saved.teams.map(team => team.id)).size !== saved.teams.length ||
+            !saved.results || typeof saved.results !== "object" || Array.isArray(saved.results)) {
+          throw new Error("Saved tournament data has an invalid format.");
+        }
+        tvbTeams = saved.teams.map(team => ({ id: team.id, name: team.name.slice(0, 40) }));
+        tvbResults = saved.results;
+        tvbRounds = makeTvbRounds();
+        const validResults = {};
+        const allResults = tvbResults;
+        tvbResults = validResults;
+        tvbRounds.forEach((round, roundIndex) => round.forEach(match => {
+          const a = tvbEntrant(roundIndex, match.a), b = tvbEntrant(roundIndex, match.b);
+          const winner = allResults[match.id];
+          if (a.state === "ready" && b.state === "ready" && a.id !== b.id && (winner === a.id || winner === b.id)) validResults[match.id] = winner;
+        }));
+      }
+      tvbHistory = [];
+      showTvbNotice("");
+    } catch (error) {
+      console.error("Could not load the saved Team vs Team bracket.", error);
+      tvbTeams = tvbDefaultTeams(TVB_DEFAULT_TEAMS);
+      tvbResults = {};
+      tvbHistory = [];
+      showTvbNotice("The saved tournament could not be loaded; a fresh 8-team bracket is shown.");
+    }
+    syncTvbControls();
+    renderTvbBracket();
+  }
+  $("tvbTeamCount").addEventListener("change", e => {
+    if (e.target.value === "custom") {
+      $("tvbCustomCountWrap").hidden = false;
+      $("tvbCustomCount").value = String(tvbTeams.length);
+      $("tvbCustomCount").focus();
+    } else applyTvbCount(Number(e.target.value));
+  });
+  $("tvbCustomCount").addEventListener("change", e => {
+    const count = Number(e.target.value);
+    if (!Number.isInteger(count) || count < TVB_MIN_TEAMS || count > TVB_MAX_TEAMS) {
+      e.target.value = String(tvbTeams.length);
+      showTvbNotice("Enter a whole number from 2 to 32.");
+      return;
+    }
+    applyTvbCount(count);
+  });
+  $("tvbAddTeam").addEventListener("click", () => applyTvbCount(tvbTeams.length + 1));
+  $("tvbRemoveTeam").addEventListener("click", () => applyTvbCount(tvbTeams.length - 1));
+  $("tvbTeamList").addEventListener("input", e => {
+    const input = e.target.closest("[data-team-id]");
+    const team = input && tvbTeams.find(item => item.id === input.dataset.teamId);
+    if (!team) return;
+    team.name = input.value.slice(0, 40);
+    renderTvbBracket();
+    saveTvbState();
+  });
+  $("tvbBracket").addEventListener("click", e => {
+    const button = e.target.closest(".tvb-slot[data-match]");
+    if (!button || button.disabled) return;
+    const roundIndex = tvbRounds.findIndex(round => round.some(match => match.id === button.dataset.match));
+    const match = roundIndex < 0 ? null : tvbRounds[roundIndex].find(item => item.id === button.dataset.match);
+    if (!match) return;
+    const a = tvbEntrant(roundIndex, match.a), b = tvbEntrant(roundIndex, match.b), picked = button.dataset.teamId;
+    if (a.state !== "ready" || b.state !== "ready" || a.id === b.id || (picked !== a.id && picked !== b.id) || tvbResults[match.id] === picked) return;
+    tvbHistory.push(JSON.stringify(tvbResults));
+    tvbResults[match.id] = picked;
+    clearTvbDownstream(match.id, roundIndex);
+    renderTvbBracket();
+    showTvbNotice("");
+    saveTvbState();
+  });
+  $("tvbUndo").addEventListener("click", () => {
+    if (!tvbHistory.length) return;
+    tvbResults = JSON.parse(tvbHistory.pop());
+    renderTvbBracket();
+    saveTvbState();
+  });
+  $("tvbGenerate").addEventListener("click", () => {
+    if (Object.keys(tvbResults).length && !confirm("Generate a new bracket and clear all match results?")) return;
+    tvbResults = {};
+    tvbHistory = [];
+    renderTvbBracket();
+    showTvbNotice("A new bracket was generated from the current teams.");
+    saveTvbState();
+  });
+  $("tvbReset").addEventListener("click", () => {
+    if (!confirm("Reset the tournament to 8 teams and clear all team names and results?")) return;
+    tvbTeams = tvbDefaultTeams(TVB_DEFAULT_TEAMS);
+    tvbResults = {};
+    tvbHistory = [];
+    syncTvbControls();
+    renderTvbBracket();
+    showTvbNotice("Tournament reset to the default 8-team bracket.");
+    saveTvbState();
+  });
+  $("tvbPrint").addEventListener("click", () => window.print());
+  syncTvbControls();
+  renderTvbBracket();
+
+  // Top 3 firers across ALL records, ranked by their average result (ties: higher best, then more records).
+  function top3() {
+    const g = {};
+    rankedEntries().forEach(e => {
+      const k = e.shooter.toLowerCase();
+      (g[k] ||= { name: e.shooter, unit: e.unit || "", rank: e.rank || "", gun: e.gun || "", gender: e.gender || "", s: [], entries: [] }).s.push(e.score); g[k].entries.push(e);
+    });
+    return Object.values(g)
+      .map(x => ({ ...x, n: x.s.length, avg: x.s.reduce((a, b) => a + b, 0) / x.s.length, best: Math.max(...x.s) }))
+      .sort((a, b) => b.avg - a.avg || b.best - a.best || b.n - a.n)
+      .slice(0, 3);
+  }
+  const teamNames = x => { const t = [...new Set(x.entries.filter(e => e.team).map(e => (e.group === "pair" ? "Pair " : "Team ") + (e.teamName || "")))]; return t.length ? t.join(", ") : "Individual"; };
+  function showFirer(x) {
+    const es = x.entries.slice().sort((a, b) => a.bay - b.bay || b.ts - a.ts);
+    const teamOf = e => e.team ? (e.group === "pair" ? "Pair " : "") + (e.teamName || "Team") : "Individual";
+    const teams = [...new Set(es.filter(e => e.team).map(teamOf))];
+    $("fInfo").innerHTML = `<h2 style="margin:0 0 4px">${esc((x.rank ? x.rank + " " : "") + x.name)}</h2>
+      <p class="empty" style="margin:0 0 12px">${esc(x.unit || "-")} &middot; ${esc(x.gun || "-")}${x.gender ? " &middot; " + esc(x.gender) : ""}</p>
+      <p style="margin:0 0 12px"><span class="empty">Entry:</span> <b style="color:var(--accent)">${teams.length ? esc(teams.join(", ")) : "Individual"}</b></p>
+      <div class="summary"><div><span>Average hit factor</span><b>${fmt(x.avg)}</b></div><div><span>Best hit factor</span><b>${fmt(x.best)}</b></div><div><span>Records</span><b>${x.n}</b></div></div>
+      <div class="tablewrap"><table><thead><tr><th>Date</th><th>Team</th><th>Gun</th><th>Bay</th><th>Score</th><th>Time</th><th>Hit factor</th></tr></thead><tbody>` +
+      es.map(e => `<tr><td>${dateCell(e.ts)}</td><td>${esc(teamOf(e))}</td><td>${esc(e.gun || "-")}</td><td>${esc(bayName(e.bay))}</td><td>${fmt(e.points)}</td><td>${fmt(e.time)}s</td><td><b>${fmt(e.result)}</b></td></tr>`).join("") + "</tbody></table></div>";
+    $("fDlg").showModal();
+  }
+  // Pair ranking (Leaderboard): click a pair to see the information of its shooters.
+  function showPair(t) {
+    const fmtG = g => g || "-";
+    const members = t.members.map(name => {
+      const es = t.entries.filter(e => e.shooter.trim() === name).sort((a, b) => a.bay - b.bay);
+      const first = es[0] || {}, hf = es.reduce((a, e) => a + e.result, 0);
+      return `<div class="pmember"><h3>${esc((first.rank ? first.rank + " " : "") + name)}</h3>
+        <p class="empty" style="margin:0 0 8px">${esc(first.unit || "-")} &middot; ${esc(fmtG(first.gender))} &middot; ${esc(first.gun || "-")} &middot; hit factor <b style="color:var(--accent)">${fmt(hf)}</b></p>
+        <div class="tablewrap"><table><thead><tr><th>Bay</th><th>A</th><th>C</th><th>D</th><th>Plates</th><th>Missed</th><th>Score</th><th>Time</th><th>Hit factor</th></tr></thead><tbody>` +
+        es.map(e => `<tr><td>${esc(bayName(e.bay))}</td><td>${cnt(e.a)}</td><td>${cnt(e.c)}</td><td>${cnt(e.d)}</td><td>${cnt(e.plates)}</td><td>${cnt(e.missed)}</td><td><b>${fmt(e.points)}</b></td><td>${fmt(e.time)}s</td><td><b>${fmt(e.result)}</b></td></tr>`).join("") + "</tbody></table></div></div>";
+    }).join("");
+    $("fInfo").innerHTML = `<h2 style="margin:0 0 4px">Pair ${esc(t.name)}</h2>
+      <div class="summary"><div><span>Total score</span><b>${fmt(t.total)}</b></div><div><span>Total time</span><b>${fmt(t.totalTime)}s</b></div><div><span>Pair hit factor</span><b>${fmt(t.hitFactor)}</b></div></div>` + members;
+    $("fDlg").showModal();
+  }
+  const openPair = el => { const row = el.closest("[data-pair]"); if (!row) return; const t = teamSummaries(Scores.all()).find(x => x.id === row.dataset.pair); if (t) showPair(t); };
+  $("pairBoard").addEventListener("click", e => openPair(e.target));
+  $("pairBoard").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPair(e.target); } });
+  const openTop = el => { const el2 = el.closest("[data-top]"); if (el2) { const x = top3()[+el2.dataset.top]; if (x) showFirer(x); } };
+  $("top3").addEventListener("click", e => openTop(e.target));
+  $("top3").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openTop(e.target); } });
+  $("fClose").onclick = () => $("fDlg").close();
+
+  // Burger menus: My entries (choose bay) and Team ranking (Final team score).
+  let myBay = 1, rankView = "ranking", myGender = "all", rankGroup = "team";   // rankGroup: team | pair (what the Team ranking shows)   // myGender: all | Male | Female (the category shown in My entries)
+  try { myBay = Number(sessionStorage.getItem("myBay")) || 1; myGender = sessionStorage.getItem("myGender") || "all"; } catch {}
+  $("rankSeg").addEventListener("click", e => { const g = e.target.dataset.g; if (g) { rankGroup = g; render(); } });
+  $("genderSeg").addEventListener("click", e => { const g = e.target.dataset.g; if (g) { myGender = g; try { sessionStorage.setItem("myGender", g); } catch {} render(); } });
+  const catLabel = g => g === "all" ? "" : g + " ";
+  const myList = bay => Scores.all().filter(e => e.by === session.username && e.bay === bay && (myGender === "all" || e.gender === myGender)).sort((a, b) => b.result - a.result || b.ts - a.ts);
+  const menus = [["entriesBtn", "entriesMenu"], ["rankBtn", "rankMenu"], ["printEntries", "printMenu"]];
+  menus.forEach(([b, m]) => $(b).addEventListener("click", e => { e.stopPropagation(); const open = $(m).hidden; menus.forEach(([, mm]) => $(mm).hidden = true); $(m).hidden = !open; }));
+  document.addEventListener("click", () => menus.forEach(([, m]) => $(m).hidden = true));
+  $("entriesMenu").addEventListener("click", e => { const b = e.target.dataset.bay; if (b) { myBay = Number(b); try { sessionStorage.setItem("myBay", b); } catch {} render(); } });
+  $("rankMenu").addEventListener("click", e => { const v = e.target.dataset.rank; if (v) { rankView = rankView === v ? "ranking" : v; render(); } });
+
+  function render() {
+    const t = top3();
+    $("top3").innerHTML = [0, 1, 2].map(i => {
+      const x = t[i];
+      return `<div class="stat r${i + 1}"${x ? ` data-top="${i}" role="button" tabindex="0" title="Click to see details"` : ""}><span class="medal">Top ${i + 1}</span>` + (x
+        ? `<span class="name">${esc((x.rank ? x.rank + " " : "") + x.name)}</span><b>${fmt(x.avg)}</b><span>${esc(x.unit || "")}</span><span class="tm">${esc(teamNames(x))}</span>`
+        : `<span class="name">-</span><span>No firer yet</span>`) + "</div>";
+    }).join("");
+
+    const allTs = teamSummaries(Scores.all()), ts = allTs.filter(t => (t.group || "team") === rankGroup);   // Team ranking shows teams OR pairs (the Show switch)
+    const rt = rankGroup === "pair" ? "Pair ranking" : "Team ranking";
+    $("rankSeg").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.g === rankGroup));
+    $("pairSection").hidden = !allTs.some(t => t.group === "pair");   // the Pair ranking only appears when this event has pairs
+    $("pairBoard").innerHTML = pairRanking(allTs);
+    $("printRank").textContent = rankView === "time" ? "Print report (Team time)" : /^bay\d+$/.test(rankView) ? "Print report (" + bayName(Number(rankView.slice(3))) + ")" : "Print report";
+    $("rankTitle").textContent = rankView === "final" ? rt + " \u2014 Final score" : rankView === "time" ? rt + " \u2014 Team time (Bay 4 time)" : /^bay\d+$/.test(rankView) ? rt + " \u2014 " + bayName(Number(rankView.slice(3))) : rt;
+    $("rankMenu").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.rank === rankView));
+    $("teamRank").innerHTML = rankView === "time" ? teamBay4Ranking(ts) : /^bay\d+$/.test(rankView) ? teamBayRanking(ts, Number(rankView.slice(3))) : rankView === "final" ? teamFinalTable(ts)
+      : teamRanking(ts, tm => tm.entries.every(p => p.by === session.username));
+    $("teams").innerHTML = allTs.length ? teamTable(allTs, true) : '<p class="empty">No team or pair entries yet. Choose Team or Pair as the entry type when recording a score.</p>';
+
+    $("printBayOpt").textContent = bayName(myBay) + " only" + (myGender === "all" ? "" : " (" + myGender + ")");
+    $("entriesTitle").textContent = "My entries \u2014 " + bayName(myBay) + " \u2014 " + (myGender === "all" ? "all shooters" : myGender + " shooters") + " (ranked by hit factor)";
+    $("genderSeg").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.g === myGender));
+    $("entriesMenu").querySelectorAll("button").forEach(b => b.classList.toggle("on", Number(b.dataset.bay) === myBay));
+    const mine = myList(myBay);
+    const listHTML = mine.length
+      ? "<table><thead><tr><th>#</th><th>Rank</th><th>Name</th><th>Gender</th><th>Unit</th><th>Team</th><th>Gun</th><th title='Alpha'>A</th><th title='Charlie'>C</th><th title='Delta'>D</th><th>Plates</th><th>Missed</th><th>Score</th><th>Time</th><th>Hit factor</th><th>Date</th><th>Actions</th></tr></thead><tbody>" +
+        mine.map((e, n) => `<tr data-rid="${esc([(e.shooter || "").trim().toLowerCase(), e.team || "", e.bay].join("|"))}"${n < 3 ? ` class="top${n + 1}"` : ""}>${rankCell(n)}<td>${esc(e.rank || "-")}</td><td>${esc(e.shooter)}</td><td>${esc(e.gender || "-")}</td><td>${esc(e.unit || "-")}</td><td>${esc(e.team ? (e.group === "pair" ? "Pair " : "") + (e.teamName || "Team") : "Individual")}</td><td>${esc(e.gun || "-")}</td>` +
+          `<td>${cnt(e.a)}</td><td>${cnt(e.c)}</td><td>${cnt(e.d)}</td><td>${cnt(e.plates)}</td><td>${cnt(e.missed)}</td><td><b>${fmt(e.points)}</b></td><td>${fmt(e.time)}s</td><td><b>${fmt(e.result)}</b></td><td>${dateCell(e.ts)}</td><td class="act"><button class="edit" data-edit="${esc(e.id)}">Edit</button><button class="danger" data-del="${esc(e.id)}">Delete</button></td></tr>`).join("") + "</tbody></table>"
+      : '<p class="empty">No ' + catLabel(myGender) + 'Bay ' + myBay + ' entries yet.</p>';
+    // Ranking effect: when the order changes (someone scores higher), the rows glide to their new place; a row that moved up flashes green, a new row fades in.
+    const listEl = $("list"), ctx = myBay + "|" + myGender, before = {};
+    const sameView = listEl.dataset.ctx === ctx;
+    if (sameView) listEl.querySelectorAll("tr[data-rid]").forEach(tr => { before[tr.dataset.rid] = tr.getBoundingClientRect().top; });
+    listEl.innerHTML = listHTML; listEl.dataset.ctx = ctx;
+    if (sameView && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      listEl.querySelectorAll("tr[data-rid]").forEach(tr => {
+        const id = tr.dataset.rid, was = before[id];
+        if (was === undefined) { if (Object.keys(before).length) tr.animate([{ opacity: 0, background: "rgba(240,180,41,.35)" }, { opacity: 1, background: "rgba(240,180,41,0)" }], { duration: 900, easing: "ease-out" }); return; }
+        const d = was - tr.getBoundingClientRect().top;
+        if (Math.abs(d) < 2) return;
+        tr.animate([{ transform: `translateY(${d}px)`, background: d > 0 ? "rgba(88,194,125,.30)" : "rgba(255,123,123,.18)" }, { transform: "translateY(0)", background: "rgba(0,0,0,0)" }], { duration: 650, easing: "cubic-bezier(.2,.8,.2,1)" });
+      });
+    }
+  }
+
+  let editingId = null, teamMode = false, teamEditKey = null;   // teamEditKey: a team opened from Team entries with "Edit" (the form shows its saved scores and the button reads Update)   // teamMode: the form was opened from Team entries (or continues a team) - Cancel is shown
+  function setEditing(entry) {
+    editingId = entry ? entry.id : null;
+    $("formTitle").textContent = entry ? "Edit entry" : "Record a score";
+    $("save").textContent = entry ? "Save changes" : "Add";
+    teamMode = false; teamEditKey = null; $("teamName").readOnly = false; $("entryType").disabled = false; $("cancel").hidden = !entry; $("teamLbl").hidden = !!entry; $("typeLbl").hidden = !!entry;
+    $("err").textContent = "";
+    if (entry) {
+      playersEl.innerHTML = ""; addPlayer();
+      const el = players()[0];
+      $("gun").value = entry.gun || ""; $("bay").value = entry.bay || "";
+      el.querySelector(".prank").value = entry.rank || ""; el.querySelector(".pname").value = entry.shooter; el.querySelector(".punit").value = entry.unit || ""; el.querySelector(".pgender").value = entry.gender || "";
+      [["pa", "a"], ["pc", "c"], ["pd", "d"], ["ppl", "plates"], ["pm", "missed"]].forEach(([cls, k]) => el.querySelector("." + cls).value = entry[k] ?? "");
+      el.querySelector(".ptime").value = entry.time ?? "";
+      numberPlayers(); updateTotal(); $("add").scrollIntoView({ behavior: "smooth", block: "center" }); el.querySelector(".prank").focus();
+    } else { resetForm(); }
+  }
+  $("cancel").onclick = () => setEditing(null);
+
+  // Edit an entry from My entries: a pop-up on the same page, then you are still in My entries.
+  let editEntryId = null;
+  const mCounts = () => { const n = id => $(id).value === "" ? 0 : Number($(id).value); return { a: n("mA"), c: n("mC"), d: n("mD"), plates: n("mPl"), missed: n("mM") }; };
+  function mPreview() {
+    const bay = Number($("mBay").value), c = mCounts(), t = Number($("mTime").value), p = $("mPrev");
+    if (!bay || !Object.values(c).every(v => Number.isInteger(v) && v >= 0 && v <= COUNT_MAX)) { p.className = "mprev"; p.textContent = "-"; return; }
+    const pts = calcPoints(bay, c), over = pts > bayMax(bay);
+    p.className = "mprev" + (over ? " bad" : "");
+    p.innerHTML = `Score <b>${pts}</b> (max ${bayMax(bay)})` + (over ? " &mdash; over the " + esc(bayName(bay)) + " maximum!" : "") + (t > 0 ? ` &nbsp;&rarr;&nbsp; hit factor <b>${fmt(pts / t)}</b>` : "");
+  }
+  document.querySelectorAll(".mc").forEach(x => {   // the five count boxes: 0-10 only
+    x.addEventListener("keydown", e => { if (["e", "E", "-", "+", ".", ","].includes(e.key)) e.preventDefault(); });
+    x.addEventListener("input", () => { const d = x.value.replace(/\D/g, ""), v = d === "" ? "" : String(Math.min(COUNT_MAX, Number(d))); if (x.value !== v) x.value = v; });
+  });
+  ["mBay", "mTime", "mA", "mC", "mD", "mPl", "mM"].forEach(id => $(id).addEventListener("input", mPreview));
+  function openEntryDialog(x) {
+    editEntryId = x.id; $("mErr").textContent = "";
+    $("mRank").value = x.rank || ""; $("mName").value = x.shooter || ""; $("mGender").value = x.gender || ""; $("mUnit").value = x.unit || ""; $("mGun").value = x.gun || "";
+    $("mBay").value = x.bay || ""; $("mTime").value = x.time ?? "";
+    [["mA", "a"], ["mC", "c"], ["mD", "d"], ["mPl", "plates"], ["mM", "missed"]].forEach(([id, k]) => $(id).value = x[k] ?? "");
+    mPreview(); $("mDlg").showModal();
+  }
+  $("mCancel").onclick = () => $("mDlg").close();
+  $("mForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const bay = Number($("mBay").value), c = mCounts(), t = Number($("mTime").value);
+    if (!playerBays().includes(bay)) { $("mErr").textContent = "Choose a bay."; return; }
+    if (!Object.values(c).every(v => Number.isInteger(v) && v >= 0 && v <= COUNT_MAX)) { $("mErr").textContent = "A, C, D, Plates and Missed must be whole numbers from 0 to 10."; return; }
+    if (calcPoints(bay, c) > bayMax(bay)) { $("mErr").textContent = "The score " + calcPoints(bay, c) + " is over the " + bayName(bay) + " maximum of " + bayMax(bay) + "."; return; }
+    if (!(t > 0)) { $("mErr").textContent = "Enter the time (seconds, greater than 0)."; return; }
+    Scores.update(editEntryId, { rank: $("mRank").value.trim(), shooter: $("mName").value.trim(), unit: $("mUnit").value.trim(), gender: $("mGender").value, gun: $("mGun").value, ...buildScore(bay, c, t) });
+    announceUpdate(); $("mDlg").close(); render();
+  });
+  // Delete a team / pair (all of its records, including its team time). Works from the Team ranking and from Team entries.
+  const deleteTeamClick = e => {
+    const id = e.target.dataset.delteam; if (!id) return;
+    const t = teamSummaries(Scores.all()).find(x => x.id === id);
+    if (!t || !t.entries.every(p => p.by === session.username)) return;
+    const word = t.group === "pair" ? "pair" : "team", n = t.entries.length + t.b4.length;
+    if (confirm("Delete " + word + " " + t.name + " and all " + n + " of its record" + (n === 1 ? "" : "s") + "?\n\nThis cannot be undone.")) {
+      [...t.entries, ...t.b4].forEach(p => Scores.remove(p.id)); render();
+      showToast("\u2713 " + word[0].toUpperCase() + word.slice(1) + " " + t.name + " deleted.", "ok", 2600);
+    }
+  };
+  $("teamRank").addEventListener("click", deleteTeamClick);
+  $("teams").addEventListener("click", deleteTeamClick);
+  // Pop-up message when something is being updated: "being updated" while the server saves, then "has been updated".
+  let toastTimer;
+  function showToast(html, kind, ms) { const t = $("toast"); t.className = "toast " + (kind || ""); t.innerHTML = html; t.hidden = false; clearTimeout(toastTimer); if (ms) toastTimer = setTimeout(() => { t.hidden = true; }, ms); }
+  function announceUpdate() {
+    const start = Date.now();
+    showToast('<span class="spin"></span><span>Your information is being updated\u2026</span>', "busy", 0);
+    Scores.queue.then(() => setTimeout(() => showToast("\u2713 Your information has been updated.", "ok", 2600), Math.max(0, 900 - (Date.now() - start))));
+  }
+  // Team entries -> "Edit": open the form with everything the team already has (players, counts, times), keep it there, and show an Update button.
+  const savedFor = (key, bay, name) => Scores.all().find(x => x.by === session.username && x.team === key && x.bay === bay && (x.shooter || "").trim().toLowerCase() === name.trim().toLowerCase());
+  function loadTeamBay() {   // fill the cards with the saved scores of the chosen bay (blank for players who have none yet)
+    if (!teamEditKey) return;
+    const bay = bayNo();
+    if (isTimeMode()) { const b4 = Scores.all().find(x => x.by === session.username && x.team === teamEditKey && isTeamTime(x)); $("bay4Time").value = b4 ? b4.teamTime : ""; updateTotal(); return; }
+    players().forEach(el => {
+      const rec = bay ? savedFor(teamEditKey, bay, el.dataset.orig || el.querySelector(".pname").value) : null;
+      [["pa", "a"], ["pc", "c"], ["pd", "d"], ["ppl", "plates"], ["pm", "missed"]].forEach(([cls, k]) => el.querySelector("." + cls).value = rec ? (rec[k] ?? "") : "");
+      el.querySelector(".ptime").value = rec ? rec.time : "";
+      el.querySelectorAll(".pa,.pc,.pd,.ppl,.pm").forEach(x => x.dataset.last = x.value);
+    });
+    updateTotal();
+  }
+  $("bay").addEventListener("input", loadTeamBay);
+  $("teams").addEventListener("click", e => {
+    const id = e.target.dataset.teamedit; if (!id) return;
+    const t = teamSummaries(Scores.all()).find(x => x.id === id); if (!t) return;
+    setEditing(null); showView("record");
+    const key = x => x.shooter.trim().toLowerCase(), seen = new Set(), ppl = [];
+    t.entries.slice().sort((a, b) => b.ts - a.ts).forEach(en => { if (!seen.has(key(en))) { seen.add(key(en)); ppl.push(en); } });
+    teamEditKey = id.slice(id.indexOf("|") + 1);
+    $("entryType").value = t.group === "pair" ? "pair" : "team"; $("entryType").disabled = true;
+    $("teamName").value = t.name; $("teamName").readOnly = true; $("gun").value = (ppl[0] && ppl[0].gun) || "";
+    playersEl.innerHTML = "";
+    ppl.slice(0, MAX_PLAYERS).forEach(p => { const el = addPlayer(); el.dataset.orig = p.shooter; el.querySelector(".prank").value = p.rank || ""; el.querySelector(".pname").value = p.shooter; el.querySelector(".punit").value = p.unit || ""; el.querySelector(".pgender").value = p.gender || ""; });
+    applyEntryType();
+    const last = t.entries.slice().sort((a, b) => b.ts - a.ts)[0];   // open on the bay that was saved last, with its scores in the boxes
+    $("bay").value = last ? String(last.bay) : (t.bay4Time > 0 ? "" : "time");
+    $("bay4Time").value = t.bay4Time || "";
+    $("formTitle").textContent = "Edit " + (t.group === "pair" ? "pair " : "team ") + t.name; $("save").textContent = "Update";
+    $("formNote").textContent = "The saved scores are shown. Change anything, or pick another bay to see / add its scores, then press Update.";
+    $("formNote").hidden = false; teamMode = true; $("cancel").hidden = false;
+    loadTeamBay();
+    $("add").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  // Print report (Excel, same letterhead layout as the admin export).
+  const withBusy = (btn, fn) => async () => { btn.disabled = true; try { await fn(); } catch (err) { alert("Could not create the report: " + err.message); } finally { btn.disabled = false; } };
+  // Print report for My entries: either the bay shown (one sheet), or ALL bays in ONE file (a sheet per bay: Bay 1, Bay 2, Bay 3). Both follow the Male / Female category.
+  const entriesSheet = bay => {
+    const mine = myList(bay), v = bayValues(bay);
+    if (!mine.length) return null;
+    return { sheetName: sheetNm(bayName(bay)),
+      title: `${evPrefix()}${bayName(bay).toUpperCase()} REPORT${myGender === "all" ? "" : " \u2014 " + myGender.toUpperCase() + " SHOOTERS"} \u2014 ${bayKind(bay)[0].toUpperCase() + bayKind(bay).slice(1)} bay (A ${v.A}, C ${v.C}, D ${v.D}, Plate ${v.plate}, Missed \u2212${v.miss}) \u2014 Max score ${bayMax(bay)}`,
+      head: ["#", "Rank", "Name", "Gender", "Unit", "Team", "Gun", "A", "C", "D", "Plates", "Missed", "Score", "Time (s)", "Hit factor"],
+      rows: mine.map((e, n) => [n + 1, e.rank || "", e.shooter, e.gender || "", e.unit || "", e.team ? (e.group === "pair" ? "Pair " : "") + (e.teamName || "Team") : "Individual", e.gun || "", e.a ?? "", e.c ?? "", e.d ?? "", e.plates ?? "", e.missed ?? "", e.points, e.time, e.result]),
+      widths: [5, 10, 24, 10, 14, 16, 10, 6, 6, 6, 8, 8, 9, 10, 12], leftCols: [2, 3, 4, 5, 6, 7], numCols: [13, 14, 15], boldCols: [15] };
+  };
+  $("printMenu").addEventListener("click", async e => {
+    const which = e.target.dataset.print; if (!which) return;
+    const cat = myGender === "all" ? "" : "-" + myGender.toLowerCase(), btn = $("printEntries");
+    try {
+      btn.disabled = true;
+      if (which === "all") {
+        const sheets = playerBays().map(entriesSheet).filter(Boolean);
+        if (!sheets.length) { alert("You have no " + catLabel(myGender) + "entries to print yet."); return; }
+        await exportReport({ sheets, fileBase: "navmark-all-bays" + cat + "-entries" });
+      } else {
+        const s = entriesSheet(myBay);
+        if (!s) { alert("You have no " + catLabel(myGender) + bayName(myBay) + " entries to print yet."); return; }
+        await exportReport({ ...s, fileBase: "navmark-bay" + myBay + cat + "-entries" });
+      }
+    } catch (err) { alert("Could not create the report: " + err.message); }
+    finally { btn.disabled = false; }
+  });
+  $("printRank").onclick = withBusy($("printRank"), async () => {   // prints the ranking shown: Bay 1/2/3 ranking, otherwise the final team ranking
+    const ts = teamSummaries(Scores.all()).filter(t => (t.group || "team") === rankGroup), rptWord = rankGroup === "pair" ? "PAIR" : "TEAM";
+    if (rankView === "time") {   // the team time (Bay 4 time); fastest first
+      const r = teamBay4Rows(ts);
+      if (!r.length) { alert("There is no team time ranking to print yet."); return; }
+      await exportReport({ sheetName: "Team time ranking", fileBase: "navmark-team-time-ranking", title: evPrefix() + rptWord + " TIME RANKING \u2014 Bay 4 time (fastest time ranks first)",
+        rows: r.map((x, i) => [i + 1, x.name, x.n, x.time]), head: ["Rank", "Team", "Players", "Team time (s)"],
+        widths: [8, 26, 10, 16], leftCols: [2], numCols: [4], boldCols: [4] });
+      return;
+    }
+    if (/^bay\d+$/.test(rankView)) {
+      const bay = Number(rankView.slice(3)), r = teamBayRows(ts, bay), v = bayValues(bay);
+      if (!r.length) { alert("There is no " + bayName(bay) + " team ranking to print yet."); return; }
+      await exportReport({ sheetName: sheetNm(bayName(bay) + " ranking"), fileBase: "navmark-bay" + bay + "-team-ranking",
+        title: `${evPrefix()}${bayName(bay).toUpperCase()} ${rptWord} RANKING \u2014 ${bayKind(bay)[0].toUpperCase() + bayKind(bay).slice(1)} bay (A ${v.A}, C ${v.C}, D ${v.D}, Plate ${v.plate}, Missed \u2212${v.miss}) \u2014 Max score ${bayMax(bay)}`,
+        rows: r.map((x, i) => [i + 1, x.name, x.n, x.points, x.time, x.hf]),
+        head: ["Rank", "Team", "Players", "Total score", "Total time", "Team hit factor"],
+        widths: [8, 26, 10, 14, 14, 16], leftCols: [2], numCols: [4, 5, 6], boldCols: [6] });
+      return;
+    }
+    const r = ts.filter(t => t.hitFactor != null && t.n > 0).sort((a, b) => b.hitFactor - a.hitFactor);
+    if (!r.length) { alert("There is no team ranking to print yet."); return; }
+    const pb = playerBays(), nb = pb.length;
+    const rows = r.map((t, i) => [i + 1, t.name, t.n, ...pb.flatMap((_, k) => [t.bays[k], t.bayTime[k]]), ...pb.map((_, k) => t.bayHF[k]), t.total, t.totalTime, t.bay4Time > 0 ? t.bay4Time : "", t.hitFactor, t.teamScore]);
+    const head = ["Rank", "Team", "Players", ...pb.flatMap(b => [bayName(b) + " points", bayName(b) + " time"]), ...pb.map(b => bayName(b) + " hit factor"), "Total points", "Total time", "Team time", "Team hit factor", rankGroup === "pair" ? "Pair score (÷2)" : "Team score (÷10)"];
+    const widths = [7, 22, 9, ...pb.flatMap(() => [12, 11]), ...pb.map(() => 13), 12, 11, 11, 15, 15], last = head.length;
+    await exportReport({ sheetName: "Team ranking", title: evPrefix() + "FINAL " + rptWord + " RANKING", fileBase: "navmark-team-ranking", rows, head, widths, leftCols: [2],
+      numCols: Array.from({ length: last - 3 }, (_, k) => k + 4), boldCols: [last - 1, last] });
+  });
+  $("list").addEventListener("click", e => {
+    const mineEntry = id => Scores.all().find(x => x.id === id && x.by === session.username);
+    const ed = e.target.dataset.edit, del = e.target.dataset.del;
+    if (ed) { const x = mineEntry(ed); if (x) openEntryDialog(x); }   // edit right here in My entries (no jump to Record score)
+    if (del) {
+      const x = mineEntry(del);
+      if (x && confirm("Delete the " + bayName(x.bay) + " entry for " + x.shooter + "?")) { Scores.remove(del); if (editingId === del) setEditing(null); render(); }
+    }
+  });
+
+  // A team is finished once every player has Bays 1-3 and the Bay 4 time is saved: the form then refreshes to a brand new, empty recording.
+  const teamDone = key => { const t = teamSummaries(Scores.all()).find(x => x.id === session.username + "|" + key); return !!(t && t.n > 0 && t.complete && t.bay4Time > 0); };
+  function finishTeam(name) {
+    setEditing(null);   // clears the form completely (bay, gun, team name, players) and hides Cancel
+    $("formNote").textContent = "Team " + name + " is complete (Bays 1-4 saved). Ready for a new recording.";
+    $("formNote").hidden = false;
+    $("err").textContent = "";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  const noScore = p => [".pa", ".pc", ".pd", ".ppl", ".pm", ".ptime"].every(c => p.el.querySelector(c).value === "");
+  const showErr = m => { $("err").textContent = m; $("err").scrollIntoView({ behavior: "smooth", block: "center" }); };   // make sure the message is seen
+  $("add").addEventListener("submit", e => {
+    e.preventDefault();
+    const gun = $("gun").value, bay = bayNo();
+    if (!bay && !isTimeMode()) { showErr("Choose which bay is being recorded."); return; }
+    if (isTimeMode()) {   // the team's Bay 4 time only
+      const nm = groupName(), tt = Number($("bay4Time").value);
+      if (!nm) { showErr("Enter the " + typeWord().toLowerCase() + " name for the team time."); return; }
+      if (!(tt > 0)) { showErr("Enter the Bay 4 team time (seconds, greater than 0)."); return; }
+      $("err").textContent = "";
+      const key = groupKey(), old = Scores.all().find(x => isTeamTime(x) && x.team === key && x.by === session.username);
+      if (old) Scores.update(old.id, { teamTime: tt }); else Scores.add({ bay: 4, kind: "time", team: key, teamName: nm, group: entryType(), teamTime: tt, by: session.username });
+      if (!teamEditKey && teamDone(key)) { finishTeam(nm); render(); return; }
+      if (teamEditKey) {   // Update on a team: clear the form for a new recording
+        announceUpdate(); setEditing(null); $("formNote").textContent = "Updated: Bay 4 time of team " + nm + " is " + fmt(tt) + "s. Ready for a new recording."; $("formNote").hidden = false; render(); window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      const tw = typeWord().toLowerCase();
+      setEditing(null);   // saved: the form refreshes and every box is cleared
+      $("formNote").textContent = "Saved: Bay 4 time of " + tw + " " + nm + " is " + fmt(tt) + "s. Ready for a new recording."; $("formNote").hidden = false; render(); window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    if (!["Caliber .45", "9mm Pistol"].includes(gun)) { showErr("Select the type of gun."); return; }
+    const list = players().map(readPlayer);
+    const teamName = editingId ? "" : groupName();
+    if (!editingId && !teamEditKey) {   // the entry type decides how many players and whether a name is needed
+      if (entryType() !== "individual" && !teamName) { showErr("Enter the " + typeWord().toLowerCase() + " name."); return; }
+      if (entryType() === "individual" && list.length !== 1) { showErr("An individual entry has exactly one player."); return; }
+      if (entryType() === "pair" && list.length !== 2) { showErr("A pair has exactly 2 players."); return; }
+    }
+    for (const [i, p] of list.entries()) {
+      const who = "Player " + (i + 1) + ": ";
+      if (!p.rank || !p.shooter || !p.unit) { showErr(who + "fill in rank, name and unit."); return; }
+      if (!["Male", "Female"].includes(p.gender)) { showErr(who + "choose the gender."); return; }
+      if (teamEditKey && !editingId && noScore(p)) continue;   // team edit: a player with no score typed in this bay only gets their details (rank, name, unit, gender) updated
+      if (!p.validCounts) { showErr(who + "A, C, D, Plates and Missed must be whole numbers from 0 to 10."); return; }
+      if (p.points > bayMax(bay)) { showErr(who + "score " + p.points + " is over the " + bayName(bay) + " maximum of " + bayMax(bay) + "."); return; }
+      if (!(p.time > 0)) { showErr(who + "enter the time (seconds, greater than 0)."); return; }
+    }
+    $("err").textContent = "";
+    if (teamEditKey && !editingId) {   // Update: change the saved record of each player in this bay, or add one for a player who has none yet
+      let upd = 0, added = 0;
+      list.forEach(p => {
+        const orig = p.el.dataset.orig || p.shooter, ident = { rank: p.rank, shooter: p.shooter, unit: p.unit, gender: p.gender, gun };
+        const patch = { ...ident, ...buildScore(bay, p.c, p.time) }, old = savedFor(teamEditKey, bay, orig);
+        // the player's details (rank, name, unit, gender, gun) are updated in EVERY bay they have, so My entries shows them everywhere
+        Scores.all().filter(x => x.by === session.username && x.team === teamEditKey && isPlayerBay(x) && (x.shooter || "").trim().toLowerCase() === orig.trim().toLowerCase() && (!old || noScore(p) || x.id !== old.id)).forEach(x => Scores.update(x.id, ident));
+        if (noScore(p)) { upd++; return; }   // details only (already applied to all of this player's records above)
+        if (old) { Scores.update(old.id, patch); upd++; } else { Scores.add({ ...patch, team: teamEditKey, teamName: $("teamName").value.trim(), group: entryType(), by: session.username }); added++; }
+      });
+      announceUpdate();
+      const msg = "Updated " + bayName(bay) + " of team " + $("teamName").value.trim() + ": " + upd + " changed" + (added ? ", " + added + " added" : "") + ". Ready for a new recording.";
+      setEditing(null);   // the Record score form clears, ready for a new recording
+      $("formNote").textContent = msg; $("formNote").hidden = false; render(); window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    if (editingId) {
+      const p = list[0];
+      Scores.update(editingId, { rank: p.rank, shooter: p.shooter, unit: p.unit, gender: p.gender, gun, ...buildScore(bay, p.c, p.time) }); announceUpdate(); setEditing(null);
+    } else {
+      const team = groupKey() || undefined;
+      if (team) {   // warn before adding a player to a bay the team already has for them (it would be counted twice)
+        const dup = list.filter(p => Scores.all().some(x => x.team === team && x.bay === bay && x.shooter.trim().toLowerCase() === p.shooter.toLowerCase())).map(p => p.shooter);
+        if (dup.length && !confirm(dup.join(", ") + (dup.length > 1 ? " already have" : " already has") + " a " + bayName(bay) + " score in team " + teamName + ". Add anyway? (It will be counted twice.)")) return;
+      }
+      list.forEach(p => Scores.add({ rank: p.rank, shooter: p.shooter, unit: p.unit, gender: p.gender, gun, ...(team ? { team, teamName, group: entryType() } : {}), ...buildScore(bay, p.c, p.time), by: session.username }));
+      // Saved: the Record score form refreshes and every box is cleared, ready for the next recording.
+      const tw = typeWord(), what = team ? tw + " " + teamName + " (" + list.length + " player" + (list.length === 1 ? "" : "s") + ")" : list[0].shooter;
+      const complete = team && teamDone(team);
+      setEditing(null);
+      $("formNote").textContent = complete ? tw + " " + teamName + " is complete (all bays saved). Ready for a new recording." : "Saved: " + what + " \u2014 " + bayName(bay) + ". Ready for a new recording.";
+      $("formNote").hidden = false; window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    render();
+  });
+  resetForm();
+  // ---- Bays: Bays 1-3 are built in; an event can add more (Bay 5, 6, ...), each with its own point values and maximum score ----
+  const sheetNm = s => String(s).replace(/[\\\/?*\[\]:]/g, "-").slice(0, 31) || "Bay";   // Excel sheet names: no \ / ? * [ ] : and at most 31 characters
+  const bayOpts = () => playerBays().map(b => `<option value="${b}">${esc(bayName(b))}</option>`).join("");
+  let baySig = "", lastBay = "";
+  function buildBayControls(force) {
+    const sig = playerBays().map(b => b + ":" + bayName(b)).join("|");
+    if (!force && sig === baySig) return;
+    baySig = sig;
+    const cur = $("bay").value;
+    $("bay").innerHTML = '<option value="">Choose bay...</option>' + bayOpts() + '<option value="time">' + (playerBays().includes(4) ? "Bay 4 (team time)" : "Bay 4") + '</option><option value="add">\u2795 Add a bay\u2026</option><option value="edit">\u270f\ufe0f Edit a bay\u2026</option>';
+    if (cur && cur !== "add" && cur !== "edit" && [...$("bay").options].some(o => o.value === cur)) $("bay").value = cur;
+    $("mBay").innerHTML = '<option value="">Choose...</option>' + bayOpts();
+    $("entriesMenu").innerHTML = playerBays().map(b => `<button type="button" data-bay="${b}">${esc(bayName(b))}</button>`).join("");
+    $("rankMenu").innerHTML = '<button type="button" data-rank="final">Final team score</button>' + playerBays().map(b => `<button type="button" data-rank="bay${b}">${esc(bayName(b))} ranking</button>`).join("") + '<button type="button" data-rank="time">' + (playerBays().includes(4) ? "Team time ranking" : "Bay 4 ranking") + '</button>';
+    if (!playerBays().includes(myBay)) myBay = 1;
+    if (rankView !== "final" && rankView !== "ranking" && rankView !== "time" && !playerBays().includes(Number(rankView.slice(3)))) rankView = "ranking";
+  }
+  $("bay").addEventListener("input", () => { if ($("bay").value !== "add" && $("bay").value !== "edit") lastBay = $("bay").value; });
+  let bayMode = "add";
+  const editableBays = () => [...new Set([...playerBays(), 4])].sort((x, y) => x - y);   // Bay 4 is always listed: it is the team time, and can ALSO score players once set up here
+  const editSub = n => "Change what each hit is worth and the maximum score of a bay in the event " + activeEvent.name + ". Scores already saved in that bay are recalculated. You don't have to fill every box: an empty box keeps its current value."
+    + (n === 4 && !(Scores.bayConfig && Scores.bayConfig[4]) ? " Bay 4 is the team time at the moment: fill in these boxes to ALSO score players (A, C, D, Plates, Missed) in Bay 4; the team time stays available as \"Team time\"." : "");
+  const fillBayBoxes = n => {
+    const first4 = n === 4 && !(Scores.bayConfig && Scores.bayConfig[4]);   // a bay with no settings yet needs every box; otherwise empty boxes simply keep their value
+    ["bA", "bC", "bD", "bPl", "bMi", "bMax"].forEach(id => $(id).required = first4);
+    $("bayDlgSub").textContent = editSub(n); $("bName").value = (Scores.bayConfig && Scores.bayConfig[n] && Scores.bayConfig[n].name) || "";
+    if (n === 4 && !(Scores.bayConfig && Scores.bayConfig[4])) { ["bA", "bC", "bD", "bPl", "bMi", "bMax"].forEach(id => $(id).value = ""); return; }   // Bay 4 not set up yet: blank boxes
+    const c = bayCfg(n); [["bA", c.A], ["bC", c.C], ["bD", c.D], ["bPl", c.plate], ["bMi", c.miss], ["bMax", c.max]].forEach(([id, v]) => $(id).value = v);
+  };
+  $("bay").addEventListener("change", () => {   // "Add a bay..." / "Edit a bay..." open the box with the bay's point values and maximum score
+    const pick = $("bay").value;
+    if (pick !== "add" && pick !== "edit") return;
+    $("bay").value = lastBay; updateTotal();
+    if (!activeEvent || activeEvent.id === "none") { alert("Open or create an event first: bays belong to an event."); return; }
+    bayMode = pick; $("bErr").textContent = "";
+    ["bA", "bC", "bD", "bPl", "bMi", "bMax"].forEach(id => $(id).required = pick === "add");   // adding needs every box; editing only changes the boxes you fill in
+    $("bayDlgTitle").textContent = pick === "add" ? "Add a bay" : "Edit a bay"; $("bGo").textContent = pick === "add" ? "Add bay" : "Save changes";
+    $("bPickLbl").hidden = pick !== "edit";
+    if (pick === "add") {
+      const next = Math.max(4, ...playerBays()) + 1;
+      $("bayDlgSub").textContent = "This will add Bay " + next + " to the event " + activeEvent.name + ". Enter what each hit is worth and the highest score a player can get in this bay.";
+      ["bA", "bC", "bD", "bPl", "bMi", "bMax", "bName"].forEach(id => $(id).value = "");
+    } else {
+      $("bPick").innerHTML = editableBays().map(b => `<option value="${b}">${esc(bayName(b))}</option>`).join("");
+      const start = editableBays().includes(Number(lastBay)) ? lastBay : String(editableBays()[0]); $("bPick").value = start; fillBayBoxes(Number(start));
+    }
+    $("bayDlg").showModal(); $("bA").focus();
+  });
+  $("bPick").addEventListener("change", () => fillBayBoxes(Number($("bPick").value)));
+  $("bCancel").onclick = () => $("bayDlg").close();
+  $("bayForm").addEventListener("submit", async e => {
+    e.preventDefault(); $("bErr").textContent = ""; $("bGo").disabled = true;
+    const editing = bayMode === "edit", n = editing ? Number($("bPick").value) : null;
+    try {
+      const r = await fetch("/api/events/" + encodeURIComponent(activeEvent.id) + "/bays" + (editing ? "/" + n : ""), { method: editing ? "PUT" : "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: $("bName").value, A: $("bA").value, C: $("bC").value, D: $("bD").value, plate: $("bPl").value, miss: $("bMi").value, max: $("bMax").value }) });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) { $("bErr").textContent = data.error || "Could not save the bay."; return; }
+      activeEvent.bays = data.bays; const inList = events.find(x => x.id === activeEvent.id); if (inList) inList.bays = data.bays;
+      Scores.bayConfig = Object.fromEntries(data.bays.map(b => [b.n, b]));
+      buildBayControls(true);
+      if (editing) { $("bay").value = lastBay; await Scores.load(); } else { $("bay").value = String(data.n); lastBay = String(data.n); }
+      updateTotal(); render();
+      $("bayDlg").close(); showToast(editing ? "\u2713 " + bayName(data.n) + " updated" + (data.recalculated ? " (" + data.recalculated + " saved score" + (data.recalculated === 1 ? "" : "s") + " recalculated)." : ".") : "\u2713 " + bayName(data.n) + " added.", "ok", 3000);
+    } catch { $("bErr").textContent = "Cannot reach the server."; }
+    finally { $("bGo").disabled = false; }
+  });
+
+  // ---- After signing in: Create event / Open existing event, then Record score ----
+  let events = [], activeEvent = null;
+  const evPrefix = () => activeEvent && activeEvent.id !== "none" ? activeEvent.name.toUpperCase() + " \u2014 " : "";
+  const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  async function loadEvents() { try { const r = await fetch("/api/events", { credentials: "same-origin" }); events = r.ok ? await r.json() : []; } catch { events = []; } }
+  function evList() {   // the scorer's events with their record counts (+ the records saved before events existed)
+    const counts = {};
+    Scores.allRaw().forEach(e => { if (isPlayerBay(e)) { const k = e.event || "none"; counts[k] = (counts[k] || 0) + 1; } });
+    const list = events.map(ev => ({ ...ev, count: counts[ev.id] || 0 }));
+    if (counts.none) list.push({ id: "none", name: "Earlier records (no event)", date: "", place: "", count: counts.none, ts: 0 });
+    return list.sort((a, b) => b.ts - a.ts);
+  }
+  function renderGateList() {
+    const l = evList();
+    $("gListBody").innerHTML = l.length ? l.map(ev => `<div class="gevrow"><button type="button" class="gevent" data-ev="${esc(ev.id)}"><b>${esc(ev.name)}</b><span>${[ev.date, ev.place].filter(Boolean).map(esc).join(" &middot; ") || "&nbsp;"}</span><em>${ev.count} record${ev.count === 1 ? "" : "s"}</em></button><button type="button" class="danger gdel" data-delev="${esc(ev.id)}" title="${ev.id === "none" ? "Delete these earlier records" : "Delete this event and its records"}">Delete</button></div>`).join("")
+      : '<p class="empty" style="text-align:center;margin:0 0 12px">You have no events yet. Go back and create one.</p>';
+  }
+  function showGate(panel) {   // panel: null = the two big choices, "create", "open"
+    Scores.eventFilter = null; activeEvent = null; Scores.bayConfig = {};
+    $("appLayout").hidden = true; $("evChip").hidden = true; $("gate").hidden = false;
+    $("gUser").textContent = ", " + session.username; $("gSub").textContent = panel === "create" ? "Create a new event" : panel === "open" ? "Choose an event to open" : "What would you like to do?";
+    $("gChoices").hidden = !!panel; $("gForm").hidden = panel !== "create"; $("gList").hidden = panel !== "open";
+    $("gErr").textContent = "";
+    if (panel === "open") renderGateList();
+    if (panel === "create") { $("gName").value = ""; $("gDate").value = today(); $("gPlace").value = ""; $("gName").focus(); }
+  }
+  function openEvent(ev) {   // the dashboard opens on Record score, showing only this event's records
+    activeEvent = ev; Scores.eventFilter = ev.id;
+    Scores.bayConfig = Object.fromEntries((ev.bays || []).map(b => [b.n, b])); buildBayControls(true);
+    restoreTvbState();
+    try { sessionStorage.setItem("eventId", ev.id); } catch {}
+    $("gate").hidden = true; $("appLayout").hidden = false; $("evChip").hidden = false;
+    $("evName").textContent = ev.name + (ev.date ? " \u00b7 " + ev.date : "");
+    resetForm(); render(); showView("record");
+  }
+  $("gCreate").onclick = () => showGate("create");
+  $("gOpen").onclick = () => showGate("open");
+  document.querySelectorAll(".gback").forEach(b => b.onclick = () => showGate(null));
+  $("changeEvent").onclick = () => { try { sessionStorage.removeItem("eventId"); } catch {} showGate(null); };
+  $("gListBody").addEventListener("click", async e => {
+    const d = e.target.closest("[data-delev]");
+    if (d) {   // delete an event (and its records)
+      const ev = evList().find(x => x.id === d.dataset.delev); if (!ev) return;
+      const isNone = ev.id === "none";   // the earlier records are not an event: only the records are deleted, and it asks twice
+      if (!confirm(isNone ? "Delete ALL " + ev.count + " earlier record" + (ev.count === 1 ? "" : "s") + " that are not in any event?\n\nThis cannot be undone."
+        : "Delete the event \"" + ev.name + "\" and its " + ev.count + " record" + (ev.count === 1 ? "" : "s") + "?\n\nThis cannot be undone.")) return;
+      if (isNone && !confirm("Are you absolutely sure? " + ev.count + " record" + (ev.count === 1 ? "" : "s") + " will be permanently deleted.")) return;
+      d.disabled = true;
+      try {
+        const r = await fetch("/api/events/" + encodeURIComponent(ev.id), { method: "DELETE", credentials: "same-origin" });
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) { alert(data.error || "Could not delete the event."); d.disabled = false; return; }
+        events = events.filter(x => x.id !== ev.id); await Scores.load(); renderGateList();
+        showToast("\u2713 " + (isNone ? "Earlier records deleted" : "Event \"" + ev.name + "\" deleted") + (data.removed ? " (" + data.removed + " record" + (data.removed === 1 ? "" : "s") + " removed)." : "."), "ok", 3000);
+      } catch { alert("Cannot reach the server."); d.disabled = false; }
+      return;
+    }
+    const b = e.target.closest("[data-ev]"); const ev = b && evList().find(x => x.id === b.dataset.ev); if (ev) openEvent(ev);
+  });
+  $("gForm").addEventListener("submit", async e => {
+    e.preventDefault(); $("gErr").textContent = ""; $("gGo").disabled = true;
+    try {
+      const r = await fetch("/api/events", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: $("gName").value, date: $("gDate").value, place: $("gPlace").value }) });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) { $("gErr").textContent = data.error || "Could not create the event."; return; }
+      events.unshift(data); openEvent({ ...data, count: 0 });
+    } catch { $("gErr").textContent = "Cannot reach the server."; }
+    finally { $("gGo").disabled = false; }
+  });
+
+  Scores.onSync = () => { buildBayControls(); render(); if (!$("gate").hidden && !$("gList").hidden) renderGateList(); };
+  (async () => {
+    await Promise.all([Scores.load(), loadEvents()]);
+    let saved = null; try { saved = sessionStorage.getItem("eventId"); } catch {}
+    const found = saved && evList().find(e => e.id === saved);
+    if (found) openEvent(found); else showGate(null);
+  })();
+  setInterval(() => Scores.load(), 10000);   // pick up changes made on other computers
+
+  // Sidebar: show one section at a time.
+  function showView(v) {
+    if (!document.querySelector(`[data-nav="${v}"]`)) v = "record";
+    document.querySelectorAll("[data-view]").forEach(x => x.hidden = x.dataset.view !== v);
+    document.querySelectorAll("[data-nav]").forEach(b => b.classList.toggle("on", b.dataset.nav === v));
+    try { sessionStorage.setItem("view", v); } catch {}
+  }
+  $("side").addEventListener("click", e => { const b = e.target.closest("[data-nav]"); if (b) showView(b.dataset.nav); });
+  let startView = "record"; try { startView = sessionStorage.getItem("view") || "record"; } catch {}
+  showView(startView);
+}
+</script>
+</body>
+</html>

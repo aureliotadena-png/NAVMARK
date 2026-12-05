@@ -1,0 +1,9 @@
+{
+  "name": "navmark",
+  "version": "1.0.0",
+  "description": "NAVMARK - Naval Marksmanship Assessment and Recording System",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  }
+}
